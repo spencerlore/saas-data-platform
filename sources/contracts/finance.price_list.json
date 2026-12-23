@@ -1,0 +1,20 @@
+{
+  "source": "finance",
+  "table": "price_list",
+  "system": "finance spreadsheet, pricing tab",
+  "description": "The list price of each plan for each billing interval, with the dates it applied. The whole tab is sent whenever it changes. Enterprise has no list price.",
+  "owner": "finance",
+  "cadence": "on change",
+  "mode": "snapshot",
+  "key": ["plan_code", "billing_interval", "effective_from"],
+  "columns": [
+    { "name": "plan_code", "type": "VARCHAR", "required": true, "description": "The code billing uses for the plan." },
+    { "name": "plan_name", "type": "VARCHAR", "required": true, "description": "The name the plan is sold under." },
+    { "name": "motion", "type": "VARCHAR", "required": true, "accepted": ["self-serve", "sales-led"], "description": "How the plan is sold." },
+    { "name": "billing_interval", "type": "VARCHAR", "required": true, "accepted": ["month", "year"], "description": "Month or year." },
+    { "name": "unit_amount", "type": "DECIMAL(18,2)", "description": "List price per seat per interval. Empty where the price is negotiated." },
+    { "name": "effective_from", "type": "DATE", "required": true, "description": "First day the price applied." },
+    { "name": "effective_to", "type": "DATE", "description": "Last day the price applied. Empty while it is current." },
+    { "name": "plan_rank", "type": "BIGINT", "required": true, "description": "Order of the plans, smallest first." }
+  ]
+}

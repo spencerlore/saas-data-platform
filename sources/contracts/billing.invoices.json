@@ -1,0 +1,28 @@
+{
+  "source": "billing",
+  "table": "invoices",
+  "system": "billing system",
+  "description": "One row per invoice or credit note, sent again whenever it changes: paid, voided or written off. Yearly plans are invoiced twelve months up front.",
+  "owner": "finance",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["invoice_id"],
+  "staleAfterDays": 3,
+  "columns": [
+    { "name": "invoice_id", "type": "VARCHAR", "required": true, "description": "INV- for an invoice, CN- for a credit note." },
+    { "name": "doc_type", "type": "VARCHAR", "required": true, "accepted": ["invoice", "credit_note"], "description": "Invoice or credit note." },
+    { "name": "customer_id", "type": "VARCHAR", "required": true, "description": "The billing customer." },
+    { "name": "subscription_id", "type": "VARCHAR", "description": "The subscription it bills. Empty for one-off fees." },
+    { "name": "invoice_date", "type": "DATE", "required": true, "description": "The day it was issued." },
+    { "name": "period_start", "type": "DATE", "description": "First day of the period paid for." },
+    { "name": "period_end", "type": "DATE", "description": "Last day of the period paid for." },
+    { "name": "subtotal", "type": "DECIMAL(18,2)", "required": true, "description": "Amount before tax. Negative on a credit note." },
+    { "name": "tax", "type": "DECIMAL(18,2)", "required": true, "description": "Sales tax or VAT." },
+    { "name": "total", "type": "DECIMAL(18,2)", "required": true, "description": "Subtotal plus tax. Negative on a credit note." },
+    { "name": "amount_paid", "type": "DECIMAL(18,2)", "required": true, "description": "What has been paid so far." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["open", "paid", "void", "uncollectible"], "description": "Where the invoice stands." },
+    { "name": "paid_at", "type": "TIMESTAMP", "description": "When it was paid in full." },
+    { "name": "reason", "type": "VARCHAR", "accepted": ["new", "renewal", "proration", "one_off", "refund"], "description": "Why it was raised." },
+    { "name": "updated_at", "type": "TIMESTAMP", "required": true, "description": "When the row last changed." }
+  ]
+}

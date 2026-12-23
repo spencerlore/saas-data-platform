@@ -1,0 +1,23 @@
+{
+  "source": "crm",
+  "table": "opportunities",
+  "system": "CRM",
+  "description": "One row per deal, sent again whenever it changes. Only today's stage and amount are kept: the export has no history.",
+  "owner": "sales",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["opportunity_id"],
+  "staleAfterDays": 4,
+  "columns": [
+    { "name": "opportunity_id", "type": "VARCHAR", "required": true, "description": "The deal's id, starting OPP-." },
+    { "name": "account_id", "type": "VARCHAR", "required": true, "description": "The account the deal is with." },
+    { "name": "opp_type", "type": "VARCHAR", "required": true, "accepted": ["New business", "Expansion"], "description": "A first contract or more from an existing customer." },
+    { "name": "stage", "type": "VARCHAR", "required": true, "accepted": ["Qualified", "Demo", "Proposal", "Negotiation", "Closed won", "Closed lost"], "description": "Where the deal stands today." },
+    { "name": "amount", "type": "DECIMAL(18,2)", "description": "What the deal is worth in a year. Empty on about one deal in eleven." },
+    { "name": "lead_source", "type": "VARCHAR", "accepted": ["Inbound", "Referral", "Partner", "Outbound", "Event"], "description": "Where the deal came from." },
+    { "name": "owner_name", "type": "VARCHAR", "required": true, "description": "The rep who owns the deal." },
+    { "name": "created_date", "type": "DATE", "required": true, "description": "The day the deal was opened." },
+    { "name": "close_date", "type": "DATE", "description": "The day it closed. Until then, the day the rep expects it to." },
+    { "name": "modified_at", "type": "TIMESTAMP", "required": true, "description": "When the row last changed." }
+  ]
+}

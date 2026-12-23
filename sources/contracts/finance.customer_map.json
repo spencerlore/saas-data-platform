@@ -1,0 +1,16 @@
+{
+  "source": "finance",
+  "table": "customer_map",
+  "system": "finance spreadsheet, matching tab",
+  "description": "Finance's hand-typed list of which CRM account is which billing customer, for the ones the two systems do not tie together. The whole tab is sent whenever it changes.",
+  "owner": "finance",
+  "cadence": "on change",
+  "mode": "snapshot",
+  "key": ["billing_customer_id"],
+  "columns": [
+    { "name": "billing_customer_id", "type": "VARCHAR", "required": true, "description": "The billing customer." },
+    { "name": "crm_account_id", "type": "VARCHAR", "required": true, "description": "The CRM account it is the same company as." },
+    { "name": "note", "type": "VARCHAR", "description": "How the match was made." },
+    { "name": "added_on", "type": "DATE", "description": "The day the row was typed in." }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "product",
+  "table": "usage_daily",
+  "system": "product analytics rollup",
+  "description": "One row per workspace per day it was used. Every nightly file sends the last three days again, with late counts put right. History starts on 1 September 2025.",
+  "owner": "product",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["workspace_id", "usage_date"],
+  "staleAfterDays": 2,
+  "columns": [
+    { "name": "workspace_id", "type": "VARCHAR", "required": true, "description": "The workspace, starting ws_. Internal test workspaces are in here too." },
+    { "name": "usage_date", "type": "DATE", "required": true, "description": "The day counted." },
+    { "name": "active_users", "type": "BIGINT", "required": true, "description": "People who did anything that day. Counted per day, so it cannot be added up across days." },
+    { "name": "work_orders_created", "type": "BIGINT", "required": true, "description": "Work orders raised." },
+    { "name": "work_orders_closed", "type": "BIGINT", "required": true, "description": "Work orders closed." },
+    { "name": "pm_runs", "type": "BIGINT", "required": true, "description": "Preventive maintenance schedules that ran." },
+    { "name": "mobile_sessions", "type": "BIGINT", "required": true, "description": "Sessions in the mobile app." },
+    { "name": "parts_moves", "type": "BIGINT", "required": true, "description": "Spare parts booked in or out." },
+    { "name": "reports_viewed", "type": "BIGINT", "required": true, "description": "Reports opened." },
+    { "name": "exported_at", "type": "TIMESTAMP", "required": true, "description": "When this count was taken." }
+  ]
+}

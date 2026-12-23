@@ -1,0 +1,22 @@
+{
+  "source": "billing",
+  "table": "customers",
+  "system": "billing system",
+  "description": "One row per billing customer, sent again whenever the row changes. The latest row for a customer is the one that stands.",
+  "owner": "finance",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["customer_id"],
+  "staleAfterDays": 3,
+  "columns": [
+    { "name": "customer_id", "type": "VARCHAR", "required": true, "description": "The billing system's id, starting cus_." },
+    { "name": "company_name", "type": "VARCHAR", "required": true, "description": "The name on the invoices." },
+    { "name": "billing_email", "type": "VARCHAR", "pii": true, "description": "Where invoices are sent. A work address for most, a private one for some." },
+    { "name": "country", "type": "VARCHAR", "description": "Two-letter country code of the billing address." },
+    { "name": "created_at", "type": "TIMESTAMP", "required": true, "description": "When the customer was created in billing: the start of a trial, or the day a contract was signed." },
+    { "name": "workspace_id", "type": "VARCHAR", "description": "The customer's workspace in the product, starting ws_. Empty for about one customer in twenty-five." },
+    { "name": "signup_source", "type": "VARCHAR", "accepted": ["website_trial", "marketplace", "referral", "sales"], "description": "How the customer arrived." },
+    { "name": "payment_method", "type": "VARCHAR", "accepted": ["card", "invoice", "direct_debit"], "description": "How they pay. Empty until the first payment." },
+    { "name": "updated_at", "type": "TIMESTAMP", "required": true, "description": "When the row last changed." }
+  ]
+}

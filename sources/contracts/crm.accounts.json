@@ -1,0 +1,22 @@
+{
+  "source": "crm",
+  "table": "accounts",
+  "system": "CRM",
+  "description": "One row per company the sales team knows about, sent again whenever it changes. Customers and prospects alike. Some companies appear twice.",
+  "owner": "sales",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["account_id"],
+  "staleAfterDays": 7,
+  "columns": [
+    { "name": "account_id", "type": "VARCHAR", "required": true, "description": "The CRM's id, starting ACC-." },
+    { "name": "account_name", "type": "VARCHAR", "required": true, "description": "The company name as a rep typed it." },
+    { "name": "website", "type": "VARCHAR", "description": "The company's website, in whatever form it was pasted." },
+    { "name": "industry", "type": "VARCHAR", "description": "What the factory makes. Empty on about one account in eight." },
+    { "name": "employees", "type": "BIGINT", "description": "Headcount, as the rep knew it." },
+    { "name": "country", "type": "VARCHAR", "description": "A two-letter code on most rows, the full name on the rest." },
+    { "name": "billing_customer_id", "type": "VARCHAR", "description": "The billing customer's id, where somebody filled it in. A few are mistyped." },
+    { "name": "created_date", "type": "DATE", "required": true, "description": "The day the account was created." },
+    { "name": "modified_at", "type": "TIMESTAMP", "required": true, "description": "When the row last changed." }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "source": "support",
+  "table": "tickets",
+  "system": "support desk",
+  "description": "One row per support ticket, sent again whenever it changes. The workspace is missing on about one in seven and the topic on about one in fifteen.",
+  "owner": "cs",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["ticket_id"],
+  "staleAfterDays": 1,
+  "columns": [
+    { "name": "ticket_id", "type": "VARCHAR", "required": true, "description": "The ticket's number." },
+    { "name": "requester_email", "type": "VARCHAR", "pii": true, "description": "Who wrote in." },
+    { "name": "workspace_id", "type": "VARCHAR", "description": "The workspace the ticket is about, when the form captured it." },
+    { "name": "category", "type": "VARCHAR", "description": "The topic an agent picked." },
+    { "name": "priority", "type": "VARCHAR", "accepted": ["low", "normal", "high", "urgent"], "description": "How urgent the agent judged it." },
+    { "name": "opened_at", "type": "TIMESTAMP", "required": true, "description": "When the ticket came in." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["open", "pending", "solved", "closed"], "description": "Where the ticket stands." },
+    { "name": "updated_at", "type": "TIMESTAMP", "required": true, "description": "When the row last changed." }
+  ]
+}

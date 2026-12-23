@@ -1,0 +1,26 @@
+{
+  "source": "billing",
+  "table": "subscription_events",
+  "system": "billing system",
+  "description": "One row per thing that happened to a subscription. Each row carries the terms in force after it. Rows are never changed; a late entry arrives as a new row with an earlier effective time.",
+  "owner": "finance",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["event_id"],
+  "staleAfterDays": 3,
+  "columns": [
+    { "name": "event_id", "type": "VARCHAR", "required": true, "description": "The event's id." },
+    { "name": "subscription_id", "type": "VARCHAR", "required": true, "description": "The subscription it happened to." },
+    { "name": "customer_id", "type": "VARCHAR", "required": true, "description": "The billing customer who holds the subscription." },
+    { "name": "event_type", "type": "VARCHAR", "required": true, "accepted": ["trial_started", "trial_expired", "subscription_started", "plan_changed", "seats_changed", "price_changed", "past_due", "cancel_scheduled", "cancelled", "reactivated"], "description": "What happened. cancel_scheduled is notice of a cancellation, not the cancellation." },
+    { "name": "effective_at", "type": "TIMESTAMP", "required": true, "description": "When it took effect." },
+    { "name": "plan_code", "type": "VARCHAR", "required": true, "description": "The plan after the event." },
+    { "name": "billing_interval", "type": "VARCHAR", "required": true, "accepted": ["month", "year"], "description": "How often the plan is invoiced." },
+    { "name": "seats", "type": "BIGINT", "required": true, "description": "Seats after the event." },
+    { "name": "unit_amount", "type": "DECIMAL(18,2)", "required": true, "description": "Price per seat per billing interval, before tax and before any discount." },
+    { "name": "discount_pct", "type": "DOUBLE", "description": "Percent off the price, when there is a discount." },
+    { "name": "discount_ends_at", "type": "DATE", "description": "The first day the discount no longer applies." },
+    { "name": "cancel_reason", "type": "VARCHAR", "accepted": ["too_expensive", "missing_feature", "switched_tool", "site_closed", "payment_failed", "not_renewed"], "description": "Why the customer left, on a cancellation. Empty on about one in five." },
+    { "name": "created_at", "type": "TIMESTAMP", "required": true, "description": "When the event was recorded. Later than effective_at when it was typed in late." }
+  ]
+}

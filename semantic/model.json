@@ -1,0 +1,119 @@
+{
+  "facts": [
+    {
+      "name": "subscriptions",
+      "table": "mart.fact_mrr_monthly",
+      "label": "Subscription revenue by month",
+      "grain": "one row per company per month end, from its first paid month on",
+      "time": "month_end",
+      "description": "A monthly snapshot. Every company that has ever paid has a row for every month since, at zero once it has left.",
+      "joins": [
+        { "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" },
+        { "table": "core.dim_plan", "on": "f.plan_key = d.plan_key" }
+      ]
+    },
+    {
+      "name": "customer_counts",
+      "table": "mart.fact_customer_count",
+      "label": "Customer counts by counting rule",
+      "grain": "one row per month end per counting rule",
+      "time": "month_end",
+      "description": "The customer count each team used to quote, rebuilt from its own source by its own rule, beside the agreed one.",
+      "joins": []
+    },
+    {
+      "name": "invoices",
+      "table": "core.fact_invoice",
+      "label": "Invoices and credit notes",
+      "grain": "one row per invoice or credit note",
+      "time": "invoice_date",
+      "joins": [
+        { "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" },
+        { "table": "core.dim_plan", "on": "f.plan_key = d.plan_key" }
+      ]
+    },
+    {
+      "name": "sales",
+      "table": "core.fact_opportunity_event",
+      "label": "Deals opened and closed",
+      "grain": "one row per deal created and one per deal won or lost",
+      "time": "event_date",
+      "joins": [{ "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" }]
+    },
+    {
+      "name": "trials",
+      "table": "core.fact_trial",
+      "label": "Finished trials",
+      "grain": "one row per finished trial",
+      "time": "trial_end_date",
+      "joins": [{ "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" }]
+    },
+    {
+      "name": "usage",
+      "table": "mart.fact_usage_weekly",
+      "label": "Product usage by week",
+      "grain": "one row per company, week and feature",
+      "time": "week_start",
+      "joins": [
+        { "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" },
+        { "table": "core.dim_plan", "on": "f.plan_key = d.plan_key" }
+      ]
+    },
+    {
+      "name": "support",
+      "table": "core.fact_ticket",
+      "label": "Support tickets",
+      "grain": "one row per ticket",
+      "time": "opened_date",
+      "joins": [{ "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" }]
+    }
+  ],
+  "dimensions": [
+    { "name": "plan", "label": "Plan", "kind": "category", "table": "core.dim_plan", "column": "plan_name", "sortBy": "plan_rank", "description": "Starter and Crew are bought online by the seat. Factory and Enterprise are sold on a yearly contract.", "synonyms": ["tier", "plan name", "pricing plan"] },
+    { "name": "lead_source", "label": "Lead source", "kind": "category", "table": "sales", "column": "lead_source", "description": "Where a deal came from, as the rep recorded it.", "synonyms": ["lead channel", "deal source"] },
+    { "name": "ticket_category", "label": "Ticket topic", "kind": "category", "table": "support", "column": "ticket_category", "description": "The topic a support agent picked. Uncategorised where none was picked.", "synonyms": ["topic", "ticket category", "category", "issue type"] },
+    { "name": "feature", "label": "Feature", "kind": "category", "table": "usage", "column": "feature", "description": "The part of the product: preventive schedules, the mobile app, spare parts or reporting.", "synonyms": ["product feature", "module"] },
+    { "name": "counting_rule", "label": "Who counted", "kind": "category", "table": "customer_counts", "column": "counting_rule", "sortBy": "rule_sort", "description": "Which team's way of counting customers a figure follows, and what that way wrongly lets in.", "synonyms": ["counting rule", "counted by"] },
+        { "name": "movement", "label": "Movement", "kind": "flag", "table": "subscriptions", "column": "movement_type", "sortBy": "movement_sort", "description": "The label on a company's row for a closed month saying how its MRR changed: one movement per company per month, from the net change. A bookkeeping label, shown when asked for by name.", "synonyms": ["bridge", "movement type", "MRR movement type"] },
+    { "name": "churn_reason", "label": "Reason for leaving", "kind": "flag", "table": "subscriptions", "column": "churn_reason", "description": "The reason billing recorded on a cancellation. About one in five gave none, and rows that are not cancellations say Not cancelled. A label on the row, shown when asked for by name and not used to explain a change.", "synonyms": ["churn reason", "cancel reason", "cancellation reason"] },
+    { "name": "billing_term", "label": "Billing term", "kind": "category", "table": "subscriptions", "column": "billing_term", "description": "Whether the company is invoiced every month or once a year.", "synonyms": ["billing interval", "term", "billing frequency"] },
+    { "name": "plan_year_ago", "label": "Year-ago plan", "kind": "flag", "table": "subscriptions", "column": "plan_year_ago", "description": "The plan the company was on twelve months before the month in question. It exists for the retention figures.", "synonyms": ["plan a year earlier", "previous plan"] },
+    { "name": "signup_cohort", "label": "Signup quarter", "kind": "flag", "table": "subscriptions", "column": "signup_cohort", "sortBy": "cohort_sort", "description": "The quarter of the first payment, written 2025 Q3. It exists for the cohort table and sits on the monthly revenue table, so only revenue and customer figures can be split by it.", "synonyms": ["cohort", "signup cohort", "first paid quarter"] },
+    { "name": "quarters_since_start", "label": "Quarters since signup", "kind": "number", "table": "subscriptions", "column": "quarters_since_start", "description": "How many quarters after its first paid quarter a month falls in. 0 is the signup quarter itself.", "synonyms": ["quarters since start", "tenure in quarters"] },
+    { "name": "sales_rep", "label": "Rep", "kind": "category", "table": "sales", "column": "sales_rep", "description": "The rep who owns the deal.", "synonyms": ["sales rep", "salesperson", "deal owner"] },
+    { "name": "deal_type", "label": "Deal type", "kind": "category", "table": "sales", "column": "deal_type", "description": "A New deal is a first contract. An Upsell is more from a company that already pays.", "synonyms": ["type of deal"] },
+    { "name": "customer", "label": "Customer", "kind": "category", "table": "core.dim_customer", "column": "customer_name", "description": "The company, by the name on its invoices. For top-ten lists and tables.", "synonyms": ["client", "company", "logo"] },
+    { "name": "sales_motion", "label": "Sales motion", "kind": "category", "table": "core.dim_customer", "column": "sales_motion", "description": "Self-serve for companies on Starter or Crew, Sales-led for those on Factory or Enterprise or known only to the sales team.", "synonyms": ["motion", "sales channel"] },
+    { "name": "industry", "label": "Industry", "kind": "category", "table": "core.dim_customer", "column": "industry", "description": "What the factory makes, from the CRM. Unknown where the CRM does not say.", "synonyms": ["sector", "vertical"] },
+    { "name": "region", "label": "Region", "kind": "category", "table": "core.dim_customer", "column": "region", "description": "Worked out from the country of the billing address.", "synonyms": ["geography", "country", "territory"] },
+    { "name": "size_band", "label": "Company size", "kind": "category", "table": "core.dim_customer", "column": "size_band", "sortBy": "size_sort", "description": "By headcount in the CRM: Small is under 50, Medium under 200, Large under 1,000, Very large above that.", "synonyms": ["size", "size band", "headcount"] },
+    { "name": "signup_source", "label": "Signup source", "kind": "category", "table": "core.dim_customer", "column": "signup_source", "description": "How the company first arrived, from billing.", "synonyms": ["signup channel", "channel", "acquisition channel"] }
+  ],
+  "measures": [
+    { "name": "mrr", "label": "Monthly subscription revenue (MRR)", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "f.mrr", "where": "f.mrr > 0", "time": "last", "description": "What customers are signed up to pay a month at the period end: seats times price after discount, a yearly plan divided by twelve, before tax.", "synonyms": ["revenue", "income", "monthly recurring revenue", "recurring revenue", "monthly revenue", "subscription revenue"], "glossary": "mrr", "good": "up" },
+    { "name": "arr", "label": "Yearly subscription revenue (ARR)", "format": "currency", "type": "derived", "expr": "{mrr} * 12", "description": "MRR times twelve: what the customers of the day would pay in a year if nothing changed.", "synonyms": ["run rate", "annual recurring revenue", "annual run rate", "yearly revenue", "annual revenue"], "glossary": "arr", "good": "up" },
+    { "name": "paying_customers", "label": "Paying customers", "format": "integer", "type": "count_distinct", "fact": "subscriptions", "expr": "f.customer_key", "where": "f.mrr > 0", "time": "last", "description": "Companies with MRR above zero at the period end. Test accounts are out, and a company with two workspaces counts once.", "synonyms": ["clients", "logos", "subscribers", "paying companies", "customer base"], "glossary": "customer", "good": "up" },
+    { "name": "seats", "label": "Paid seats", "format": "integer", "type": "sum", "fact": "subscriptions", "expr": "f.seats", "time": "last", "description": "Seats being paid for at the period end.", "synonyms": ["licences", "licenses", "seat count", "seats sold"], "glossary": "seat", "good": "up" },
+    { "name": "mrr_change", "label": "Net change in MRR", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "f.mrr_delta", "where": "f.is_closed_month and f.mrr_delta <> 0", "description": "How much MRR moved in closed months, all movements added together. Split by movement it is the bridge from one month end to the next.", "synonyms": ["net new MRR", "net new", "MRR movement", "MRR bridge"], "glossary": "expansion", "good": "up" },
+    { "name": "churned_mrr", "label": "MRR lost to cancellations", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "-f.mrr_delta", "where": "f.is_closed_month and f.movement_type = 'Cancelled'", "description": "The MRR of customers whose MRR reached zero at a month end, counted in the month it happened.", "synonyms": ["churn", "cancellations", "cancelled revenue", "lost revenue", "churned MRR", "churned revenue", "revenue churn", "MRR churn"], "glossary": "churn", "good": "down" },
+    { "name": "logo_churn_rate", "label": "Customers lost per month", "format": "percent", "type": "avg", "fact": "subscriptions", "expr": "case when f.movement_type = 'Cancelled' then 1.0 else 0.0 end", "where": "f.is_closed_month and f.opening_mrr > 0", "description": "Of the customers paying at the start of a month, the share who had cancelled by its end. Over several months it is the average month.", "synonyms": ["churn", "logo churn", "churn rate", "customer churn", "logo churn rate", "customer churn rate", "logos lost"], "good": "down" },
+    { "name": "nrr", "label": "Revenue kept from last year's customers (NRR)", "format": "percent", "type": "ratio", "numerator": "base_now", "denominator": "base_year_ago", "description": "Today's MRR from the customers who were paying a year ago, over what they paid then. Those who have left count as zero. Above 100% means upgrades outweigh losses.", "synonyms": ["retention", "net revenue retention", "NDR", "net retention", "net dollar retention", "revenue retention"], "glossary": "nrr", "good": "up" },
+    { "name": "grr", "label": "Revenue kept with upgrades left out (GRR)", "format": "percent", "type": "ratio", "numerator": "base_kept", "denominator": "base_year_ago", "description": "The same as NRR, but no customer counts for more than they paid a year ago. It can only show what was lost.", "synonyms": ["gross retention", "gross revenue retention", "gross dollar retention"], "glossary": "grr", "good": "up" },
+    { "name": "base_year_ago", "label": "Year-ago base", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "f.mrr_12m_ago", "time": "last", "description": "What customers were paying a month twelve months before the period end. The bottom of both retention figures." },
+    { "name": "base_now", "label": "Base still paying", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "f.mrr", "where": "f.mrr_12m_ago > 0", "time": "last", "description": "What the customers of twelve months before are paying a month now. The top of NRR." },
+    { "name": "base_kept", "label": "Base kept", "format": "currency", "type": "sum", "fact": "subscriptions", "expr": "least(f.mrr, f.mrr_12m_ago)", "time": "last", "description": "What the customers of twelve months before are paying now, each capped at what they paid then. The top of GRR." },
+    { "name": "logo_retention", "label": "Customers still paying", "format": "percent", "type": "avg", "fact": "subscriptions", "expr": "case when f.mrr > 0 then 1.0 else 0.0 end", "where": "f.is_closed_month and f.is_quarter_end", "time": "cumulative", "description": "Of the customers who first paid in a quarter, the share still paying at the end of each later quarter, over every quarter end on record. Meant to be split by signup quarter and quarters since signup.", "synonyms": ["cohort retention", "logo retention", "customer retention"], "good": "up" },
+    { "name": "customers_by_rule", "label": "Customers as each team counted", "format": "integer", "type": "sum", "fact": "customer_counts", "expr": "f.customers", "time": "last", "description": "The customer count at the period end under each team's old counting rule, and under the agreed one. Only means something split by who counted.", "synonyms": ["customer counts", "rival counts", "rival customer counts"] },
+    { "name": "invoiced", "label": "Invoiced", "format": "currency", "type": "sum", "fact": "invoices", "expr": "f.amount", "description": "Invoices less credit notes, before tax, on the day each was issued. A yearly plan lands in one month.", "synonyms": ["billings", "billed", "invoices", "invoiced amount", "amount invoiced"], "good": "up" },
+    { "name": "pipeline_created", "label": "Pipeline created", "format": "currency", "type": "sum", "fact": "sales", "expr": "f.amount", "where": "f.event_type = 'Created'", "description": "The yearly value of deals opened in the period, at the amount on the deal today.", "synonyms": ["pipeline", "new pipeline", "pipeline generated"], "good": "up" },
+    { "name": "bookings", "label": "Bookings", "format": "currency", "type": "sum", "fact": "sales", "expr": "f.amount", "where": "f.event_type = 'Won'", "description": "The yearly contract value of deals won, counted on the day each was signed.", "synonyms": ["booked", "book", "signed", "closed-won value", "contract value"], "glossary": "bookings", "good": "up" },
+    { "name": "deals_won", "label": "Deals won", "format": "integer", "type": "count", "fact": "sales", "expr": "*", "where": "f.event_type = 'Won'", "description": "Deals closed as won in the period.", "synonyms": ["wins", "won deals", "deals closed won"], "good": "up" },
+    { "name": "deals_lost", "label": "Deals lost", "format": "integer", "type": "count", "fact": "sales", "expr": "*", "where": "f.event_type = 'Lost'", "description": "Deals closed as lost in the period.", "synonyms": ["lost deals", "losses", "lose deals", "lose more deals", "losing deals", "deals closed lost"], "good": "down" },
+    { "name": "win_rate", "label": "Win rate", "format": "percent", "type": "derived", "expr": "{deals_won} / ({deals_won} + {deals_lost})", "description": "Deals won over deals closed, by count, in the period they closed.", "synonyms": ["close rate", "deal win rate", "share of deals won"], "glossary": "win-rate", "good": "up" },
+    { "name": "trial_conversion", "label": "Trials that became paying", "format": "percent", "type": "avg", "fact": "trials", "expr": "case when f.converted_30d then 1.0 else 0.0 end", "where": "f.window_closed", "description": "Of trials that ended at least 30 days ago, the share that paid within 30 days of ending.", "synonyms": ["conversion", "trial conversion", "conversion rate", "trial to paid"], "glossary": "trial", "good": "up" },
+    { "name": "activation_rate", "label": "Trials that activated", "format": "percent", "type": "avg", "fact": "trials", "expr": "case when f.activated then 1.0 else 0.0 end", "where": "f.activation_known", "description": "Of trials started since the usage export began, the share that closed five work orders within 14 days of starting.", "synonyms": ["activation", "activation rate", "activated", "onboarded"], "glossary": "activated", "good": "up" },
+    { "name": "active_customers", "label": "Customers active in the week", "format": "integer", "type": "count_distinct", "fact": "usage", "expr": "f.customer_key", "where": "f.account_active", "description": "Companies that raised or closed at least one work order in the week. Trials count while they are being used.", "synonyms": ["usage", "engagement", "active customers", "active accounts", "weekly active customers"], "glossary": "active-customer", "good": "up" },
+    { "name": "feature_adoption", "label": "Active customers using a feature", "format": "percent", "type": "avg", "fact": "usage", "expr": "case when f.events > 0 then 1.0 else 0.0 end", "where": "f.account_active", "description": "Of the companies active in a week, the share that used a feature that week. Meant to be split by feature.", "synonyms": ["adoption", "feature adoption", "feature usage", "adoption rate"], "good": "up" },
+    { "name": "tickets", "label": "Support tickets", "format": "integer", "type": "count", "fact": "support", "expr": "*", "description": "Tickets opened in the period.", "synonyms": ["support", "cases", "complaints", "bugs", "tickets", "support load", "ticket volume"], "good": "down" }
+  ]
+}

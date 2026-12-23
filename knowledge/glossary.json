@@ -1,0 +1,152 @@
+[
+  {
+    "id": "customer",
+    "term": "Customer",
+    "definition": "A company with MRR above zero at the end of the period. Internal test accounts are left out, and a company with two workspaces or two signups counts once. Sales used to count any account with a deal ever won, finance anyone invoiced in the last twelve months, and product any workspace.",
+    "aliases": ["logo", "client", "subscriber", "paying customer"],
+    "owner": "ceo",
+    "source": "interviews/ceo",
+    "measure": "paying_customers"
+  },
+  {
+    "id": "mrr",
+    "term": "MRR",
+    "definition": "Monthly recurring revenue: seats times price after discount, a yearly plan divided by twelve, before tax, as the terms stood at the month end. One-off fees and part-month adjustments are left out. The finance sheet used to add up what was invoiced in the month, so yearly plans spiked; sales used contract value over twelve.",
+    "aliases": ["monthly recurring revenue"],
+    "owner": "finance",
+    "source": "interviews/finance",
+    "measure": "mrr"
+  },
+  {
+    "id": "revenue",
+    "term": "Revenue",
+    "definition": "Said on its own at Tarnbeck, revenue means MRR. It is not what was invoiced and it is not revenue as the accounts would recognise it.",
+    "owner": "finance",
+    "source": "decisions",
+    "measure": "mrr"
+  },
+  {
+    "id": "arr",
+    "term": "ARR",
+    "definition": "Annual recurring revenue: MRR times twelve. It is a run rate, not a forecast.",
+    "aliases": ["annual recurring revenue", "annual run rate"],
+    "owner": "ceo",
+    "source": "interviews/ceo",
+    "measure": "arr"
+  },
+  {
+    "id": "churn",
+    "term": "Churn",
+    "definition": "A customer's MRR reaching zero at a month end. It is counted in the month the paid period ran out, not on the day the customer said they were going, and not after 30 days without a login. Fewer seats or a cheaper plan is contraction, not churn.",
+    "aliases": ["cancellation", "attrition"],
+    "owner": "finance",
+    "source": "interviews/cs",
+    "measure": "churned_mrr"
+  },
+  {
+    "id": "activated",
+    "term": "Activated",
+    "definition": "A trial that closed five work orders within 14 days of starting. Product had counted a trial that invited a teammate, and sales one that scheduled a first preventive job.",
+    "aliases": ["activation", "onboarded"],
+    "owner": "product",
+    "source": "interviews/product",
+    "measure": "activation_rate"
+  },
+  {
+    "id": "nrr",
+    "term": "Net revenue retention",
+    "definition": "Today's MRR from the customers who were paying twelve months ago, over what they paid then. Customers who have cancelled since count as zero. It is worked out over a year; finance had tracked it month on month.",
+    "aliases": ["NRR", "net retention", "NDR"],
+    "owner": "ceo",
+    "source": "interviews/ceo",
+    "measure": "nrr"
+  },
+  {
+    "id": "grr",
+    "term": "Gross revenue retention",
+    "definition": "Net revenue retention with each customer capped at what they paid a year ago, so more seats and price rises cannot hide what was lost.",
+    "aliases": ["GRR", "gross retention"],
+    "owner": "ceo",
+    "source": "interviews/ceo",
+    "measure": "grr"
+  },
+  {
+    "id": "bookings",
+    "term": "Bookings",
+    "definition": "The yearly contract value of deals won, counted on the day the deal is marked closed-won. Sales had also used the word for new MRR, which is a different number and lives in the MRR movements.",
+    "aliases": ["booked"],
+    "owner": "sales",
+    "source": "interviews/sales",
+    "measure": "bookings"
+  },
+  {
+    "id": "expansion",
+    "term": "Expansion",
+    "definition": "MRR added by customers who were already paying: more seats, a bigger plan or a higher price. It shows as the Upgrade and Price increase movements.",
+    "aliases": ["expansion MRR"],
+    "owner": "finance",
+    "source": "decisions",
+    "measure": "mrr_change"
+  },
+  {
+    "id": "contraction",
+    "term": "Contraction",
+    "definition": "MRR lost from customers who stay: fewer seats or a cheaper plan. It shows as the Downgrade movement and is kept apart from churn.",
+    "aliases": ["contraction MRR"],
+    "owner": "finance",
+    "source": "decisions",
+    "measure": "mrr_change"
+  },
+  {
+    "id": "trial",
+    "term": "Trial",
+    "definition": "Fourteen days of the product without paying, started from the website or the marketplace. A trial converted if it paid within 30 days of ending.",
+    "aliases": ["free trial"],
+    "owner": "product",
+    "source": "decisions",
+    "measure": "trial_conversion"
+  },
+  {
+    "id": "seat",
+    "term": "Seat",
+    "definition": "One named user a customer pays for. Plans are priced by the seat.",
+    "aliases": ["licence", "license"],
+    "owner": "cs",
+    "source": "interviews/cs",
+    "measure": "seats"
+  },
+  {
+    "id": "test-account",
+    "term": "Test account",
+    "definition": "A billing customer Tarnbeck made for itself: one on its own email domain, or with QA or Demo as a word in its name. Test accounts are flagged and kept out of every figure.",
+    "aliases": ["internal account", "QA account", "demo account"],
+    "owner": "finance",
+    "source": "decisions"
+  },
+  {
+    "id": "win-rate",
+    "term": "Win rate",
+    "definition": "Deals won over deals closed, by count, in the period they closed. Deals still open are not in it.",
+    "aliases": ["close rate"],
+    "owner": "sales",
+    "source": "decisions",
+    "measure": "win_rate"
+  },
+  {
+    "id": "active-customer",
+    "term": "Active customer",
+    "definition": "A company that raised or closed at least one work order in the week. Logging in is not enough.",
+    "aliases": ["active account"],
+    "owner": "product",
+    "source": "decisions",
+    "measure": "active_customers"
+  },
+  {
+    "id": "closed-month",
+    "term": "Closed month",
+    "definition": "A month the data has moved past: the latest day in the sources is after its last day. Movements and churn are only worked out for closed months, and a closed month does not change afterwards.",
+    "aliases": ["month close"],
+    "owner": "finance",
+    "source": "interviews/finance"
+  }
+]

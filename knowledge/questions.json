@@ -1,0 +1,388 @@
+[
+  {
+    "id": "ceo-counts",
+    "question": "How did each team count customers?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["customers_by_rule"],
+    "dimensions": ["counting_rule"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-arr",
+    "question": "What is our yearly subscription revenue?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["arr"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-customers",
+    "question": "How many paying customers?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["paying_customers"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-arr-growth",
+    "question": "How has ARR grown month by month?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["arr"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-customer-growth",
+    "question": "How has the number of paying customers grown?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["paying_customers"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-retention",
+    "question": "How much of last year's revenue do we keep?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["nrr"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-mrr-by-plan",
+    "question": "How has MRR grown, plan by plan?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["mrr"],
+    "dimensions": ["plan"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-bridge",
+    "question": "What moved MRR each month?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["mrr_change"],
+    "dimensions": ["movement"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-plan-revenue",
+    "question": "Which plan brings in the most revenue?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["mrr"],
+    "dimensions": ["plan"],
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-biggest",
+    "question": "Who are our biggest customers?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": ["arr"],
+    "dimensions": ["customer"],
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "ceo-profit",
+    "question": "What does a new customer cost, and are we profitable?",
+    "askedBy": "ceo",
+    "source": "interviews/ceo",
+    "measures": [],
+    "priority": 3,
+    "status": "open",
+    "note": "No source holds costs. There is no sales and marketing spend, no payroll and no bank feed in what I was given, so the cost of winning a customer, lifetime value, profit and burn cannot be worked out"
+  },
+  {
+    "id": "fin-mrr",
+    "question": "What is MRR at month end?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["mrr"],
+    "grain": "month",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "fin-grr",
+    "question": "How much do we keep, upgrades aside?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["grr"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "fin-invoiced",
+    "question": "What did we invoice each month, by plan?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["invoiced"],
+    "dimensions": ["plan"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "fin-churn-by-plan",
+    "question": "What do cancellations cost each month, by plan?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["churned_mrr"],
+    "dimensions": ["plan"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "fin-nrr-by-plan",
+    "question": "Which plans hold on to their revenue?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["nrr"],
+    "dimensions": ["plan_year_ago"],
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "fin-cash",
+    "question": "What cash came in, what is overdue, what is deferred?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["invoiced"],
+    "priority": 3,
+    "status": "open",
+    "note": "Payments are not modelled yet: the invoice export says what was paid but the models stop at what was invoiced. Deferred revenue needs the accounting ledger, which is not one of the sources"
+  },
+  {
+    "id": "sales-bookings",
+    "question": "What did we book?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["bookings"],
+    "grain": "quarter",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "sales-win-rate",
+    "question": "What is our win rate?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["win_rate"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "sales-pipeline",
+    "question": "Pipeline created by lead source?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["pipeline_created"],
+    "dimensions": ["lead_source"],
+    "grain": "quarter",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "sales-lost",
+    "question": "Deals lost by lead source?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["deals_lost"],
+    "dimensions": ["lead_source"],
+    "grain": "quarter",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "sales-win-by-source",
+    "question": "Win rate by lead source?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["win_rate"],
+    "dimensions": ["lead_source"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "sales-win-by-rep",
+    "question": "Which reps win the most of their deals?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["win_rate"],
+    "dimensions": ["sales_rep"],
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "sales-stages",
+    "question": "At which stage do deals die?",
+    "askedBy": "sales",
+    "source": "interviews/sales",
+    "measures": ["deals_lost"],
+    "dimensions": ["lead_source"],
+    "priority": 3,
+    "status": "open",
+    "note": "The CRM export holds only the stage a deal is at today. Without a history of stage changes there is no telling which stage a lost deal had reached"
+  },
+  {
+    "id": "prod-active",
+    "question": "How many customers are active each week?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["active_customers"],
+    "grain": "week",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "prod-activation",
+    "question": "What share of trials get activated?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["activation_rate"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "prod-conversion",
+    "question": "What share of trials go on to pay?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["trial_conversion"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "prod-features",
+    "question": "Which features do active customers use?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["feature_adoption"],
+    "dimensions": ["feature"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "prod-features-weekly",
+    "question": "How does use of each feature hold up week by week?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["feature_adoption"],
+    "dimensions": ["feature"],
+    "grain": "week",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "prod-active-by-plan",
+    "question": "Active customers by plan?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["active_customers"],
+    "dimensions": ["plan"],
+    "grain": "week",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "prod-wau",
+    "question": "How many people use it each week (WAU)?",
+    "askedBy": "product",
+    "source": "interviews/product",
+    "measures": ["active_customers"],
+    "priority": 3,
+    "status": "open",
+    "note": "The usage export counts users per workspace per day. It cannot follow one person across a week, so people active in a week cannot be counted. Customers active in the week can"
+  },
+  {
+    "id": "cs-churn",
+    "question": "What share of customers do we lose a month?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["logo_churn_rate"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "cs-tickets",
+    "question": "How many support tickets?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["tickets"],
+    "grain": "month",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "cs-why-leave",
+    "question": "Why do customers leave?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["churned_mrr"],
+    "dimensions": ["churn_reason"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "cs-cohorts",
+    "question": "How do signup quarters hold up?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["logo_retention"],
+    "dimensions": ["signup_cohort", "quarters_since_start"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "cs-tickets-topic",
+    "question": "Tickets by topic each month?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["tickets"],
+    "dimensions": ["ticket_category"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "cs-customers-by-plan",
+    "question": "How many customers are on each plan?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["paying_customers"],
+    "dimensions": ["plan"],
+    "grain": "month",
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "cs-seats",
+    "question": "Seats paid for, by plan?",
+    "askedBy": "cs",
+    "source": "interviews/cs",
+    "measures": ["seats"],
+    "dimensions": ["plan"],
+    "grain": "month",
+    "priority": 3,
+    "status": "answered"
+  }
+]

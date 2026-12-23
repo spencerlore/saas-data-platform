@@ -1,0 +1,16 @@
+{
+  "name": "saas-data-platform",
+  "title": "SaaS data platform",
+  "company": {
+    "name": "Tarnbeck",
+    "kind": "business software startup",
+    "blurb": "A made-up company that sells maintenance scheduling and work-order software to small and mid-size factories. Self-serve plans by the seat, annual contracts for larger sites. The company, its people and every customer here are invented."
+  },
+  "currency": "USD",
+  "calendar": {
+    "start": "2024-01-01",
+    "today": "2026-10-28",
+    "end": "2026-11-30"
+  },
+  "seed": 4107
+}

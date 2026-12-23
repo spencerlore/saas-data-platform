@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ceo",
+    "name": "Odalys Brennick",
+    "role": "Co-founder and chief executive",
+    "cares": "One ARR figure, one customer count and one retention figure she can put in front of the board without a footnote."
+  },
+  {
+    "id": "finance",
+    "name": "Tobin Eskerfield",
+    "role": "Head of finance",
+    "cares": "MRR that ties to the invoices, month by month, and does not move once a month is closed."
+  },
+  {
+    "id": "sales",
+    "name": "Marisol Quennell",
+    "role": "Head of sales",
+    "cares": "What was booked, how much pipeline each lead source makes, and how much of it is won."
+  },
+  {
+    "id": "product",
+    "name": "Ifeoma Lindqvist",
+    "role": "Co-founder and head of product",
+    "cares": "Whether trials get as far as real work, how many customers use the product each week, and which features they use."
+  },
+  {
+    "id": "cs",
+    "name": "Dermot Vasko",
+    "role": "Head of customer success",
+    "cares": "Who is leaving and why, how many seats customers pay for, and how much work is landing on support."
+  }
+]

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "revenue-drop",
+    "kind": "change",
+    "title": "Revenue fell week on week",
+    "measure": "revenue",
+    "grain": "week",
+    "threshold": -0.1,
+    "by": ["region"],
+    "notify": "owner"
+  },
+  {
+    "id": "low-stock",
+    "kind": "threshold",
+    "title": "Stock is running low",
+    "measure": "stock_on_hand",
+    "op": "<",
+    "value": 5500,
+    "notify": "warehouse"
+  },
+  {
+    "id": "late-files",
+    "kind": "freshness",
+    "title": "Source file late",
+    "notify": "finance"
+  },
+  {
+    "id": "failed-checks",
+    "kind": "tests",
+    "title": "Check failed",
+    "notify": "finance"
+  },
+  {
+    "id": "file-problems",
+    "kind": "loads",
+    "title": "File problem",
+    "notify": "finance"
+  }
+]

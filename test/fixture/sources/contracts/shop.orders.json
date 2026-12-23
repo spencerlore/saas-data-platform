@@ -1,0 +1,20 @@
+{
+  "source": "shop",
+  "table": "orders",
+  "system": "shop system's order lines",
+  "description": "One row per line of an order, sent on the day the order is taken. A line is sometimes sent again later; the first one counts.",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["order_line_id"],
+  "staleAfterDays": 3,
+  "columns": [
+    { "name": "order_line_id", "type": "VARCHAR", "required": true, "description": "Order number and line number." },
+    { "name": "order_id", "type": "VARCHAR", "required": true, "description": "Order number." },
+    { "name": "order_date", "type": "DATE", "required": true, "description": "The day the order was taken." },
+    { "name": "customer_id", "type": "VARCHAR", "required": true, "description": "Who ordered." },
+    { "name": "product_id", "type": "VARCHAR", "required": true, "description": "What was ordered." },
+    { "name": "quantity", "type": "BIGINT", "required": true, "description": "Units on the line." },
+    { "name": "unit_price", "type": "DECIMAL(18,2)", "required": true, "description": "Price per unit after any discount." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["placed", "shipped", "returned"], "description": "Where the line had got to when it was sent." }
+  ]
+}

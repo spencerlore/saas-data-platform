@@ -1,0 +1,18 @@
+[
+  {
+    "id": "owner-week",
+    "to": "owner",
+    "title": "The week in sales",
+    "every": "week",
+    "measures": ["revenue", "orders", "customers"],
+    "by": ["region", "segment"]
+  },
+  {
+    "id": "finance-month",
+    "to": "finance",
+    "title": "The month in figures",
+    "every": "month",
+    "measures": ["revenue", "gross_margin", "margin_pct", "returned_revenue", "net_flow"],
+    "by": ["category"]
+  }
+]

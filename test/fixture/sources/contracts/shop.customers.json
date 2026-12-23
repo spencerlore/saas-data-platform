@@ -1,0 +1,19 @@
+{
+  "source": "shop",
+  "table": "customers",
+  "system": "shop system's customer export",
+  "description": "A customer as the shop system holds it. A row is sent whenever a customer is added or changed.",
+  "cadence": "on change",
+  "mode": "upsert",
+  "key": ["customer_id"],
+  "staleAfterDays": 30,
+  "columns": [
+    { "name": "customer_id", "type": "VARCHAR", "required": true, "description": "The shop system's id for the customer." },
+    { "name": "customer_name", "type": "VARCHAR", "required": true, "description": "Trading name. Sometimes arrives with stray spaces." },
+    { "name": "segment", "type": "VARCHAR", "required": true, "accepted": ["Retail", "Trade", "Online"], "description": "How the customer buys." },
+    { "name": "region", "type": "VARCHAR", "required": true, "accepted": ["North", "South", "East", "West"], "description": "Sales region." },
+    { "name": "signed_up", "type": "DATE", "required": true, "description": "The day the account was opened." },
+    { "name": "email", "type": "VARCHAR", "pii": true, "description": "Contact address for orders. Not always held." },
+    { "name": "updated_at", "type": "DATE", "required": true, "description": "The day this version of the row was written." }
+  ]
+}

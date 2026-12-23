@@ -1,0 +1,80 @@
+[
+  {
+    "id": "revenue",
+    "term": "Revenue",
+    "definition": "The value of order lines that were not returned: units times the unit price after any discount. A line still marked placed counts; a returned line does not.",
+    "aliases": ["net sales", "takings"],
+    "owner": "finance",
+    "source": "decisions",
+    "measure": "revenue"
+  },
+  {
+    "id": "gross-margin",
+    "term": "Gross margin",
+    "definition": "Revenue less what the goods sold cost to buy, in money. The cost is the product's cost on the latest price list, not the cost on the day of the sale.",
+    "owner": "finance",
+    "source": "interviews/finance",
+    "measure": "gross_margin"
+  },
+  {
+    "id": "returns",
+    "term": "Returns",
+    "definition": "Order lines that came back. Counted at the value the line was sold for, and kept apart from revenue rather than taken off it.",
+    "aliases": ["goods returned", "sent back"],
+    "owner": "finance",
+    "source": "interviews/finance",
+    "measure": "returned_revenue"
+  },
+  {
+    "id": "order",
+    "term": "Order",
+    "definition": "One order number from the shop system, with one or more lines. An order is counted once however many lines it has, and it still counts if some or all of it was returned.",
+    "aliases": ["sales order"],
+    "owner": "owner",
+    "source": "decisions",
+    "measure": "orders"
+  },
+  {
+    "id": "active-customer",
+    "term": "Active customer",
+    "definition": "A customer with at least one order line in the period being looked at. Somebody with an account who has not ordered in the period is not active.",
+    "aliases": ["ordering customer"],
+    "owner": "owner",
+    "source": "interviews/owner",
+    "measure": "customers"
+  },
+  {
+    "id": "stock-on-hand",
+    "term": "Stock on hand",
+    "definition": "Units in the warehouse at the close of a day. It is a balance, so for a month or a year it is the figure on the last day, never the days added together.",
+    "aliases": ["stock", "units on hand"],
+    "owner": "warehouse",
+    "source": "interviews/warehouse",
+    "measure": "stock_on_hand"
+  },
+  {
+    "id": "net-cash-flow",
+    "term": "Net cash flow",
+    "definition": "Money into the bank accounts less money out. A transfer between two of our own accounts shows on both, so it cancels out across the business and shows only when one account is looked at alone.",
+    "aliases": ["cash movement"],
+    "owner": "finance",
+    "source": "decisions",
+    "measure": "net_flow"
+  },
+  {
+    "id": "trade-customer",
+    "term": "Trade customer",
+    "definition": "A customer in the Trade segment: builders, joiners, decorators and electricians who buy for their work. They pay eight percent under list price, which is already in the unit price the shop system sends.",
+    "aliases": ["the trade"],
+    "owner": "owner",
+    "source": "interviews/owner"
+  },
+  {
+    "id": "lead-time",
+    "term": "Lead time",
+    "definition": "The days between placing an order with a supplier and the goods arriving. Nobody records it in a system today, so nothing here can use it yet.",
+    "aliases": ["supplier lead time"],
+    "owner": "warehouse",
+    "source": "interviews/warehouse"
+  }
+]

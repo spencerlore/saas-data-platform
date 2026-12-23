@@ -1,0 +1,22 @@
+{
+  "name": "saas-data-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A data platform for a made-up software startup: source files in, a star schema, a semantic layer, dashboards and a question box out.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "1.5.4-r.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.0"
+  }
+}

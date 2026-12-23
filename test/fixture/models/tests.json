@@ -1,0 +1,21 @@
+[
+  { "model": "core.dim_customer", "test": "unique", "columns": ["customer_key"] },
+  { "model": "core.dim_customer", "test": "unique", "columns": ["customer_id"] },
+  { "model": "core.dim_customer", "test": "not_null", "columns": ["customer_key", "customer_id", "customer_name"] },
+  { "model": "core.dim_customer", "test": "accepted_values", "column": "segment", "values": ["Retail", "Trade", "Online"] },
+  { "model": "core.dim_customer", "test": "accepted_values", "column": "region", "values": ["North", "South", "East", "West"] },
+  { "model": "core.dim_product", "test": "unique", "columns": ["product_key"] },
+  { "model": "core.dim_product", "test": "unique", "columns": ["product_id"] },
+  { "model": "core.dim_product", "test": "not_null", "columns": ["product_key", "product_id", "unit_cost"] },
+  { "model": "core.fact_order_line", "test": "unique", "columns": ["order_line_id"] },
+  { "model": "core.fact_order_line", "test": "not_null", "columns": ["order_line_id", "order_date", "customer_key", "product_key"] },
+  { "model": "core.fact_order_line", "test": "relationship", "column": "customer_key", "to": "core.dim_customer", "toColumn": "customer_key" },
+  { "model": "core.fact_order_line", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "core.fact_order_line", "test": "accepted_values", "column": "status", "values": ["placed", "shipped", "returned"] },
+  { "model": "mart.fact_stock_daily", "test": "unique", "columns": ["snapshot_date", "product_key"] },
+  { "model": "mart.fact_stock_daily", "test": "not_null", "columns": ["snapshot_date", "product_key", "on_hand"] },
+  { "model": "mart.fact_stock_daily", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "mart.fact_stock_daily", "test": "sql", "name": "stock_has_every_day", "path": "models/tests/stock_has_every_day.sql" },
+  { "model": "core.fact_cashflow", "test": "unique", "columns": ["flow_id"] },
+  { "model": "core.fact_cashflow", "test": "not_null", "columns": ["flow_id", "flow_date", "account", "amount"] }
+]

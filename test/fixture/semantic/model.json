@@ -1,0 +1,55 @@
+{
+  "facts": [
+    {
+      "name": "orders",
+      "table": "core.fact_order_line",
+      "label": "Order lines",
+      "grain": "one row per line of an order",
+      "time": "order_date",
+      "joins": [
+        { "table": "core.dim_customer", "on": "f.customer_key = d.customer_key" },
+        { "table": "core.dim_product", "on": "f.product_key = d.product_key" }
+      ]
+    },
+    {
+      "name": "stock",
+      "table": "mart.fact_stock_daily",
+      "label": "Stock on hand",
+      "grain": "one row per product per day",
+      "time": "snapshot_date",
+      "joins": [{ "table": "core.dim_product", "on": "f.product_key = d.product_key" }]
+    },
+    {
+      "name": "cashflow",
+      "table": "core.fact_cashflow",
+      "label": "Cash flows",
+      "grain": "one row per payment in or out",
+      "time": "flow_date",
+      "joins": []
+    }
+  ],
+  "dimensions": [
+    { "name": "customer", "label": "Customer", "kind": "category", "table": "core.dim_customer", "column": "customer_name", "synonyms": ["client", "account holder"] },
+    { "name": "segment", "label": "Segment", "kind": "category", "table": "core.dim_customer", "column": "segment", "synonyms": ["customer type"] },
+    { "name": "region", "label": "Region", "kind": "category", "table": "core.dim_customer", "column": "region", "synonyms": ["area", "territory"] },
+    { "name": "product", "label": "Product", "kind": "category", "table": "core.dim_product", "column": "product_name", "synonyms": ["item", "sku"] },
+    { "name": "category", "label": "Category", "kind": "category", "table": "core.dim_product", "column": "category", "synonyms": ["product category", "range"] },
+    { "name": "order_status", "label": "Order status", "kind": "category", "table": "orders", "column": "status", "synonyms": ["status"] },
+    { "name": "account", "label": "Account", "kind": "category", "table": "cashflow", "column": "account", "synonyms": ["bank account"] }
+  ],
+  "measures": [
+    { "name": "revenue", "label": "Revenue", "format": "currency", "type": "sum", "fact": "orders", "expr": "f.revenue", "where": "f.status <> 'returned'", "description": "Money from order lines that were not returned.", "synonyms": ["sales", "turnover", "income"], "glossary": "revenue", "good": "up" },
+    { "name": "cost", "label": "Cost of goods", "format": "currency", "type": "sum", "fact": "orders", "expr": "f.cost", "where": "f.status <> 'returned'", "description": "What the goods sold cost to buy.", "synonyms": ["cogs", "cost of sales"], "good": "down" },
+    { "name": "gross_margin", "label": "Gross margin", "format": "currency", "type": "derived", "expr": "{revenue} - {cost}", "description": "Revenue less the cost of the goods sold.", "synonyms": ["margin", "gross profit"], "glossary": "gross-margin", "good": "up" },
+    { "name": "margin_pct", "label": "Margin %", "format": "percent", "type": "ratio", "numerator": "gross_margin", "denominator": "revenue", "description": "Gross margin as a share of revenue.", "synonyms": ["margin percent", "margin rate"], "good": "up" },
+    { "name": "orders", "label": "Orders", "format": "integer", "type": "count_distinct", "fact": "orders", "expr": "f.order_id", "description": "Distinct orders placed, returned or not.", "synonyms": ["order count", "number of orders"], "good": "up" },
+    { "name": "units", "label": "Units sold", "format": "integer", "type": "sum", "fact": "orders", "expr": "f.quantity", "where": "f.status <> 'returned'", "description": "Units on lines that were not returned.", "synonyms": ["quantity", "volume"], "good": "up" },
+    { "name": "avg_order_value", "label": "Average order value", "format": "currency", "type": "ratio", "numerator": "revenue", "denominator": "orders", "description": "Revenue divided by the number of orders.", "synonyms": ["aov", "basket size"], "good": "up" },
+    { "name": "returned_revenue", "label": "Returned revenue", "format": "currency", "type": "sum", "fact": "orders", "expr": "f.revenue", "where": "f.status = 'returned'", "description": "The value of lines that came back.", "synonyms": ["returns", "refunds"], "good": "down" },
+    { "name": "customers", "label": "Active customers", "format": "integer", "type": "count_distinct", "fact": "orders", "expr": "f.customer_key", "description": "Customers with at least one order line in the period.", "synonyms": ["buyers", "active accounts"], "good": "up" },
+    { "name": "stock_on_hand", "label": "Stock on hand", "format": "integer", "type": "sum", "fact": "stock", "expr": "f.on_hand", "time": "last", "description": "Units in the warehouse at the end of the period. A balance: it is never added up across days.", "synonyms": ["inventory", "stock level"], "glossary": "stock-on-hand" },
+    { "name": "revenue_to_date", "label": "Revenue to date", "format": "currency", "type": "sum", "fact": "orders", "expr": "f.revenue", "where": "f.status <> 'returned'", "time": "cumulative", "description": "All revenue from the first order up to the end of the period.", "synonyms": ["cumulative revenue", "lifetime revenue"], "good": "up" },
+    { "name": "net_flow", "label": "Net cash flow", "format": "currency", "type": "sum", "fact": "cashflow", "expr": "f.amount", "description": "Money in less money out.", "synonyms": ["cash flow", "net cash"], "good": "up" },
+    { "name": "irr", "label": "Return on cash (IRR)", "format": "percent", "type": "xirr", "fact": "cashflow", "amount": "f.amount", "date": "flow_date", "description": "The yearly rate of return that the dated cash flows work out to.", "synonyms": ["internal rate of return", "rate of return"], "good": "up" }
+  ]
+}

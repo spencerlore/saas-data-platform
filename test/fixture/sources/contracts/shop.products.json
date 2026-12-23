@@ -1,0 +1,16 @@
+{
+  "source": "shop",
+  "table": "products",
+  "system": "shop system's product list",
+  "description": "The whole product list with current costs, sent every Monday.",
+  "cadence": "weekly",
+  "mode": "snapshot",
+  "key": ["product_id"],
+  "staleAfterDays": 10,
+  "columns": [
+    { "name": "product_id", "type": "VARCHAR", "required": true, "description": "The shop system's id for the product." },
+    { "name": "product_name", "type": "VARCHAR", "required": true, "description": "Name as printed on the price list." },
+    { "name": "category", "type": "VARCHAR", "required": true, "accepted": ["Fixings", "Hand tools", "Paint", "Electrical"], "description": "The range the product belongs to." },
+    { "name": "unit_cost", "type": "DECIMAL(18,2)", "required": true, "description": "What one unit costs to buy in." }
+  ]
+}

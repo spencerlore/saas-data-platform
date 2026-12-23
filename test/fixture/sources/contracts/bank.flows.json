@@ -1,0 +1,17 @@
+{
+  "source": "bank",
+  "table": "flows",
+  "system": "bank statement download",
+  "description": "Payments in and out of the business accounts. Nothing arrives at weekends.",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["flow_id"],
+  "staleAfterDays": 5,
+  "columns": [
+    { "name": "flow_id", "type": "VARCHAR", "required": true, "description": "The bank's reference for the payment." },
+    { "name": "flow_date", "type": "DATE", "required": true, "description": "The day the money moved." },
+    { "name": "account", "type": "VARCHAR", "required": true, "accepted": ["Operating", "Savings", "Tax reserve"], "description": "Which account." },
+    { "name": "amount", "type": "DECIMAL(18,2)", "required": true, "description": "Money in is positive, money out negative." },
+    { "name": "memo", "type": "VARCHAR", "description": "The bank's line of text, when it gives one." }
+  ]
+}

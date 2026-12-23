@@ -1,0 +1,15 @@
+{
+  "source": "stock",
+  "table": "levels",
+  "system": "warehouse stock count",
+  "description": "Units on hand at the end of a day, for the products whose level moved that day.",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["snapshot_date", "product_id"],
+  "staleAfterDays": 3,
+  "columns": [
+    { "name": "snapshot_date", "type": "DATE", "required": true, "description": "The day of the count." },
+    { "name": "product_id", "type": "VARCHAR", "required": true, "description": "The product counted." },
+    { "name": "on_hand", "type": "BIGINT", "required": true, "description": "Units in the warehouse at close." }
+  ]
+}

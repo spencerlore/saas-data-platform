@@ -1,0 +1,16 @@
+{
+  "name": "test-wholesaler",
+  "title": "Test wholesaler",
+  "company": {
+    "name": "Quellmoor Trade Supply",
+    "kind": "small hardware wholesaler",
+    "blurb": "A made-up wholesaler selling fixings, tools, paint and electrical parts to shops and trades. It exists only so the platform's tests have a business to run on."
+  },
+  "currency": "USD",
+  "calendar": {
+    "start": "2025-01-01",
+    "today": "2026-03-31",
+    "end": "2026-05-31"
+  },
+  "seed": 7
+}

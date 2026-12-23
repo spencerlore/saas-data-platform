@@ -1,0 +1,243 @@
+[
+  {
+    "id": "total-revenue",
+    "question": "Total revenue",
+    "expect": "result",
+    "query": { "measures": ["revenue"] },
+    "trustedSql": "select sum(revenue) as revenue from core.fact_order_line where status <> 'returned'"
+  },
+  {
+    "id": "revenue-by-region-quarter",
+    "question": "Revenue by region in Q4 2025",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "dimensions": ["region"], "time": { "from": "2025-10-01", "to": "2025-12-31" } },
+    "trustedSql": "select c.region, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' and l.order_date >= date '2025-10-01' and l.order_date <= date '2025-12-31' group by c.region order by revenue desc, c.region"
+  },
+  {
+    "id": "top-customers",
+    "question": "Top 5 customers by revenue",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "dimensions": ["customer"], "orderBy": [{ "field": "revenue", "dir": "desc" }], "limit": 5 },
+    "trustedSql": "select c.customer_name, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' group by c.customer_name order by revenue desc, c.customer_name limit 5"
+  },
+  {
+    "id": "revenue-by-month-2025",
+    "question": "Show me revenue by month in 2025",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "time": { "grain": "month", "from": "2025-01-01", "to": "2025-12-31" } },
+    "trustedSql": "select cast(date_trunc('month', order_date) as date) as month, sum(revenue) as revenue from core.fact_order_line where status <> 'returned' and order_date between date '2025-01-01' and date '2025-12-31' group by 1 order by 1"
+  },
+  {
+    "id": "interview-growing",
+    "question": "Are we growing? Show me sales month by month.",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "time": { "grain": "month" } },
+    "trustedSql": "select cast(date_trunc('month', order_date) as date) as month, sum(revenue) as revenue from core.fact_order_line where status <> 'returned' group by 1 order by 1"
+  },
+  {
+    "id": "interview-segments",
+    "question": "Who is the money coming from: trade, retail or online?",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "dimensions": ["segment"] },
+    "trustedSql": "select c.segment, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' group by c.segment order by revenue desc, c.segment"
+  },
+  {
+    "id": "orders-in-a-month",
+    "question": "How many orders did we get in March 2026?",
+    "expect": "result",
+    "query": { "measures": ["orders"], "time": { "from": "2026-03-01", "to": "2026-03-31" } },
+    "trustedSql": "select count(distinct order_id) as orders from core.fact_order_line where order_date between date '2026-03-01' and date '2026-03-31'"
+  },
+  {
+    "id": "interview-margin-by-range",
+    "question": "What margin do we make on each range?",
+    "expect": "result",
+    "query": { "measures": ["gross_margin", "margin_pct"], "dimensions": ["category"] },
+    "trustedSql": "select p.category, sum(l.revenue) - sum(l.cost) as gross_margin, (sum(l.revenue) - sum(l.cost)) / sum(l.revenue) as margin_pct from core.fact_order_line l join core.dim_product p on p.product_key = l.product_key where l.status <> 'returned' group by p.category order by gross_margin desc, p.category"
+  },
+  {
+    "id": "margin-pct-by-month",
+    "question": "Margin % by month",
+    "expect": "result",
+    "query": { "measures": ["margin_pct"], "time": { "grain": "month" } },
+    "trustedSql": "select cast(date_trunc('month', order_date) as date) as month, (sum(revenue) - sum(cost)) / sum(revenue) as margin_pct from core.fact_order_line where status <> 'returned' group by 1 order by 1"
+  },
+  {
+    "id": "order-value-by-segment",
+    "question": "Average order value by segment in Q4 2025",
+    "expect": "result",
+    "query": { "measures": ["avg_order_value"], "dimensions": ["segment"], "time": { "from": "2025-10-01", "to": "2025-12-31" } },
+    "trustedSql": "select c.segment, sum(l.revenue) filter (where l.status <> 'returned') / count(distinct l.order_id) as avg_order_value from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.order_date between date '2025-10-01' and date '2025-12-31' group by c.segment order by avg_order_value desc, c.segment"
+  },
+  {
+    "id": "active-customers-2025",
+    "question": "How many active customers did we have in 2025?",
+    "expect": "result",
+    "query": { "measures": ["customers"], "time": { "from": "2025-01-01", "to": "2025-12-31" } },
+    "trustedSql": "select count(distinct customer_key) as customers from core.fact_order_line where order_date between date '2025-01-01' and date '2025-12-31'"
+  },
+  {
+    "id": "stock-now",
+    "question": "Stock on hand",
+    "expect": "result",
+    "query": { "measures": ["stock_on_hand"] },
+    "trustedSql": "select sum(on_hand) as stock_on_hand from mart.fact_stock_daily where snapshot_date = (select max(snapshot_date) from mart.fact_stock_daily)"
+  },
+  {
+    "id": "stock-by-category",
+    "question": "Stock on hand by category",
+    "expect": "result",
+    "query": { "measures": ["stock_on_hand"], "dimensions": ["category"] },
+    "trustedSql": "select p.category, sum(s.on_hand) as stock_on_hand from mart.fact_stock_daily s join core.dim_product p on p.product_key = s.product_key where s.snapshot_date = (select max(snapshot_date) from mart.fact_stock_daily) group by p.category order by stock_on_hand desc, p.category"
+  },
+  {
+    "id": "interview-stock-trend",
+    "question": "Is stock creeping up over the year?",
+    "expect": "result",
+    "query": { "measures": ["stock_on_hand"], "time": { "grain": "month", "from": "2026-01-01", "to": "2026-03-31" } },
+    "trustedSql": "with month_ends as (select max(snapshot_date) as day from mart.fact_stock_daily where snapshot_date >= date '2026-01-01' group by date_trunc('month', snapshot_date)) select cast(date_trunc('month', s.snapshot_date) as date) as month, sum(s.on_hand) as stock_on_hand from mart.fact_stock_daily s join month_ends e on e.day = s.snapshot_date group by 1 order by 1"
+  },
+  {
+    "id": "stock-at-year-end",
+    "question": "Stock on hand at the end of 2025",
+    "expect": "result",
+    "query": { "measures": ["stock_on_hand"], "time": { "from": "2025-01-01", "to": "2025-12-31" } },
+    "trustedSql": "select sum(on_hand) as stock_on_hand from mart.fact_stock_daily where snapshot_date = date '2025-12-31'"
+  },
+  {
+    "id": "cash-by-account",
+    "question": "Net cash flow by account",
+    "expect": "result",
+    "query": { "measures": ["net_flow"], "dimensions": ["account"] },
+    "trustedSql": "select account, sum(amount) as net_flow from core.fact_cashflow group by account order by net_flow desc, account"
+  },
+  {
+    "id": "interview-cash-by-account-month",
+    "question": "What went in and out of each bank account each month?",
+    "expect": "result",
+    "query": { "measures": ["net_flow"], "dimensions": ["account"], "time": { "grain": "month" } },
+    "trustedSql": "select account, cast(date_trunc('month', flow_date) as date) as month, sum(amount) as net_flow from core.fact_cashflow group by 1, 2 order by 2, 1"
+  },
+  {
+    "id": "two-filters",
+    "question": "Revenue for Trade customers in the North region in Q4 2025",
+    "expect": "result",
+    "query": {
+      "measures": ["revenue"],
+      "time": { "from": "2025-10-01", "to": "2025-12-31" },
+      "filters": [
+        { "dimension": "region", "op": "in", "values": ["North"] },
+        { "dimension": "segment", "op": "in", "values": ["Trade"] }
+      ]
+    },
+    "trustedSql": "select sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' and c.segment = 'Trade' and c.region = 'North' and l.order_date between date '2025-10-01' and date '2025-12-31'"
+  },
+  {
+    "id": "excluding-a-segment",
+    "question": "Revenue by category excluding Online in 2025",
+    "expect": "result",
+    "query": {
+      "measures": ["revenue"],
+      "dimensions": ["category"],
+      "time": { "from": "2025-01-01", "to": "2025-12-31" },
+      "filters": [{ "dimension": "segment", "op": "not in", "values": ["Online"] }]
+    },
+    "trustedSql": "select p.category, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key join core.dim_product p on p.product_key = l.product_key where l.status <> 'returned' and c.segment <> 'Online' and l.order_date between date '2025-01-01' and date '2025-12-31' group by p.category order by revenue desc, p.category"
+  },
+  {
+    "id": "bottom-products",
+    "question": "Lowest 3 products by units sold",
+    "expect": "result",
+    "query": { "measures": ["units"], "dimensions": ["product"], "orderBy": [{ "field": "units", "dir": "asc" }], "limit": 3 },
+    "trustedSql": "select p.product_name, sum(l.quantity) as units from core.fact_order_line l join core.dim_product p on p.product_key = l.product_key where l.status <> 'returned' group by p.product_name order by units asc, p.product_name limit 3"
+  },
+  {
+    "id": "best-region",
+    "question": "Which region had the highest revenue in 2025?",
+    "expect": "result",
+    "query": {
+      "measures": ["revenue"],
+      "dimensions": ["region"],
+      "time": { "from": "2025-01-01", "to": "2025-12-31" },
+      "orderBy": [{ "field": "revenue", "dir": "desc" }],
+      "limit": 1
+    },
+    "trustedSql": "select c.region, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' and l.order_date between date '2025-01-01' and date '2025-12-31' group by c.region order by revenue desc, c.region limit 1"
+  },
+  {
+    "id": "two-measures-by-region",
+    "question": "Revenue and orders by region",
+    "expect": "result",
+    "query": { "measures": ["revenue", "orders"], "dimensions": ["region"] },
+    "trustedSql": "select c.region, sum(l.revenue) filter (where l.status <> 'returned') as revenue, count(distinct l.order_id) as orders from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key group by c.region order by revenue desc, c.region"
+  },
+  {
+    "id": "running-total-by-quarter",
+    "question": "Cumulative revenue by quarter",
+    "expect": "result",
+    "query": { "measures": ["revenue_to_date"], "time": { "grain": "quarter" } },
+    "trustedSql": "with quarters as (select distinct cast(date_trunc('quarter', order_date) as date) as quarter from core.fact_order_line) select q.quarter, (select sum(l.revenue) from core.fact_order_line l where l.status <> 'returned' and l.order_date < q.quarter + interval 3 month) as revenue_to_date from quarters q order by q.quarter"
+  },
+  {
+    "id": "two-dimensions",
+    "question": "Revenue by region and segment in Q4 2025",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "dimensions": ["region", "segment"], "time": { "from": "2025-10-01", "to": "2025-12-31" } },
+    "trustedSql": "select c.region, c.segment, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' and l.order_date between date '2025-10-01' and date '2025-12-31' group by c.region, c.segment order by revenue desc, c.region, c.segment"
+  },
+  {
+    "id": "typos",
+    "question": "revnue by regoin",
+    "expect": "result",
+    "query": { "measures": ["revenue"], "dimensions": ["region"] },
+    "trustedSql": "select c.region, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' group by c.region order by revenue desc, c.region"
+  },
+  {
+    "id": "synonyms-and-two-values",
+    "question": "Sales by territory for Retail and Trade in H2 2025",
+    "expect": "result",
+    "query": {
+      "measures": ["revenue"],
+      "dimensions": ["region"],
+      "time": { "from": "2025-07-01", "to": "2025-12-31" },
+      "filters": [{ "dimension": "segment", "op": "in", "values": ["Trade", "Retail"] }]
+    },
+    "trustedSql": "select c.region, sum(l.revenue) as revenue from core.fact_order_line l join core.dim_customer c on c.customer_key = l.customer_key where l.status <> 'returned' and c.segment in ('Retail', 'Trade') and l.order_date between date '2025-07-01' and date '2025-12-31' group by c.region order by revenue desc, c.region"
+  },
+  {
+    "id": "rate-of-return-by-account",
+    "question": "Return on cash by account",
+    "expect": "result",
+    "query": { "measures": ["irr"], "dimensions": ["account"] }
+  },
+  {
+    "id": "relative-quarter",
+    "question": "Revenue last quarter",
+    "expect": "result",
+    "query": { "measures": ["revenue"] }
+  },
+  {
+    "id": "relative-weeks",
+    "question": "Weekly orders in the last 4 weeks",
+    "expect": "result",
+    "query": { "measures": ["orders"], "time": { "grain": "week" } }
+  },
+  { "id": "why-revenue-last-month", "question": "Why did revenue fall last month?", "expect": "drivers" },
+  { "id": "why-a-ratio", "question": "Why did margin % change in Q4 2025?", "expect": "drivers" },
+  { "id": "why-two-quarters", "question": "What drove orders in Q4 2025 vs Q3 2025?", "expect": "drivers" },
+  { "id": "why-is-it-up", "question": "Is revenue up this quarter?", "expect": "drivers" },
+  { "id": "meaning-of-revenue", "question": "What does revenue mean?", "expect": "definition" },
+  { "id": "meaning-what-is", "question": "What is gross margin?", "expect": "definition" },
+  { "id": "meaning-define", "question": "Define active customer", "expect": "definition" },
+  { "id": "meaning-term-with-no-measure", "question": "What is lead time?", "expect": "definition" },
+  { "id": "lineage-of-revenue", "question": "Where does revenue come from?", "expect": "lineage" },
+  { "id": "lineage-of-a-ratio", "question": "How is margin % calculated?", "expect": "lineage" },
+  { "id": "lineage-feeds", "question": "What feeds stock on hand?", "expect": "lineage" },
+  { "id": "clarify-part-of-a-name", "question": "order value", "expect": "clarify" },
+  { "id": "clarify-no-measure", "question": "by segment", "expect": "clarify" },
+  { "id": "clarify-one-word", "question": "cash", "expect": "clarify" },
+  { "id": "decline-unknown-words", "question": "What is the weather like?", "expect": "decline" },
+  { "id": "decline-unreachable-dimension", "question": "Net cash flow by region", "expect": "decline" },
+  { "id": "decline-rate-over-time", "question": "IRR by month", "expect": "decline" },
+  { "id": "decline-open-question", "question": "What will run out before the next delivery can get here?", "expect": "decline" }
+]

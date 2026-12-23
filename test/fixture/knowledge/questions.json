@@ -1,0 +1,145 @@
+[
+  {
+    "id": "revenue-trend",
+    "question": "Are we growing? Show me sales month by month.",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["revenue"],
+    "grain": "month",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "revenue-by-segment",
+    "question": "Who is the money coming from: trade, retail or online?",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["revenue"],
+    "dimensions": ["segment"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "regions",
+    "question": "Which regions are pulling their weight?",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["revenue", "customers"],
+    "dimensions": ["region"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "biggest-customers",
+    "question": "Who are our biggest customers?",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["revenue"],
+    "dimensions": ["customer"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "orders-and-size",
+    "question": "Are we getting more orders, or bigger ones?",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["orders", "avg_order_value"],
+    "grain": "month",
+    "priority": 3,
+    "status": "answered"
+  },
+  {
+    "id": "customer-profit",
+    "question": "Which customers do we actually make money on once delivery is paid for?",
+    "askedBy": "owner",
+    "source": "interviews/owner",
+    "measures": ["gross_margin"],
+    "dimensions": ["customer"],
+    "priority": 2,
+    "status": "open",
+    "note": "Gross margin by customer is there. What it costs to deliver to each customer is not in any source, so the figure after delivery cannot be worked out yet."
+  },
+  {
+    "id": "margin-by-range",
+    "question": "What margin do we make on each range?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["gross_margin", "margin_pct"],
+    "dimensions": ["category"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "margin-trend",
+    "question": "Is the margin percentage holding up from month to month?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["margin_pct"],
+    "grain": "month",
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "returns-by-range",
+    "question": "How much is coming back, and in which ranges?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["returned_revenue"],
+    "dimensions": ["category"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "cash-by-account",
+    "question": "What went in and out of each bank account each month?",
+    "askedBy": "finance",
+    "source": "interviews/finance",
+    "measures": ["net_flow"],
+    "dimensions": ["account"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "stock-by-range",
+    "question": "How much stock are we holding in each range?",
+    "askedBy": "warehouse",
+    "source": "interviews/warehouse",
+    "measures": ["stock_on_hand"],
+    "dimensions": ["category"],
+    "priority": 1,
+    "status": "answered"
+  },
+  {
+    "id": "stock-trend",
+    "question": "Is stock creeping up over the year?",
+    "askedBy": "warehouse",
+    "source": "interviews/warehouse",
+    "measures": ["stock_on_hand"],
+    "grain": "month",
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "fast-movers",
+    "question": "Which lines are the fast movers?",
+    "askedBy": "warehouse",
+    "source": "interviews/warehouse",
+    "measures": ["units"],
+    "dimensions": ["product"],
+    "priority": 2,
+    "status": "answered"
+  },
+  {
+    "id": "run-out",
+    "question": "What will run out before the next delivery can get here?",
+    "askedBy": "warehouse",
+    "source": "interviews/warehouse",
+    "measures": ["stock_on_hand", "units"],
+    "dimensions": ["product"],
+    "priority": 1,
+    "status": "open",
+    "note": "Stock on hand and units sold by product are both there. Supplier lead times and orders already placed with suppliers are not in any source, so there is nothing to compare the stock against."
+  }
+]

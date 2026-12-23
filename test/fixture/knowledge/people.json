@@ -1,0 +1,20 @@
+[
+  {
+    "id": "owner",
+    "name": "Mara Ellison",
+    "role": "Owner and managing director",
+    "cares": "Whether the business is growing, and which customers and regions the growth comes from."
+  },
+  {
+    "id": "finance",
+    "name": "Tobias Renn",
+    "role": "Finance lead",
+    "cares": "Margin by product range, what returns cost, and what moved through each bank account."
+  },
+  {
+    "id": "warehouse",
+    "name": "Jo Whitcombe",
+    "role": "Warehouse manager",
+    "cares": "How much stock is on the shelves, which lines move fastest, and what is about to run out."
+  }
+]

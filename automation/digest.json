@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ceo-month",
+    "to": "ceo",
+    "title": "The month for the board",
+    "every": "month",
+    "measures": ["arr", "paying_customers", "mrr_change"],
+    "by": ["plan"]
+  },
+  {
+    "id": "finance-month",
+    "to": "finance",
+    "title": "Month-end figures",
+    "every": "month",
+    "measures": ["mrr", "invoiced", "churned_mrr"],
+    "by": ["plan"]
+  },
+  {
+    "id": "sales-week",
+    "to": "sales",
+    "title": "The week in sales",
+    "every": "week",
+    "measures": ["pipeline_created", "bookings", "win_rate"],
+    "by": ["lead_source"]
+  },
+  {
+    "id": "product-week",
+    "to": "product",
+    "title": "The week in the product",
+    "every": "week",
+    "measures": ["feature_adoption", "active_customers"],
+    "by": ["feature"]
+  }
+]

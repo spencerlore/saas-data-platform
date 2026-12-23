@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cancellations-up",
+    "kind": "change",
+    "title": "Cancellations cost more than the quarter before",
+    "measure": "churned_mrr",
+    "grain": "quarter",
+    "threshold": 0.5,
+    "by": ["plan", "churn_reason"],
+    "notify": "finance"
+  },
+  {
+    "id": "tickets-up",
+    "kind": "change",
+    "title": "Support tickets jumped",
+    "measure": "tickets",
+    "grain": "month",
+    "threshold": 0.3,
+    "by": ["ticket_category"],
+    "notify": "cs"
+  },
+  {
+    "id": "win-rate-low",
+    "kind": "threshold",
+    "title": "Win rate under a quarter",
+    "measure": "win_rate",
+    "op": "<",
+    "value": 0.25,
+    "grain": "quarter",
+    "notify": "sales"
+  },
+  {
+    "id": "retention-low",
+    "kind": "threshold",
+    "title": "Gross retention under 80%",
+    "measure": "grr",
+    "op": "<",
+    "value": 0.8,
+    "grain": "month",
+    "notify": "ceo"
+  },
+  {
+    "id": "usage-down",
+    "kind": "change",
+    "title": "Fewer customers active than the week before",
+    "measure": "active_customers",
+    "grain": "week",
+    "threshold": -0.1,
+    "by": ["plan"],
+    "notify": "product"
+  },
+  {
+    "id": "late-files",
+    "kind": "freshness",
+    "title": "Source file late",
+    "notify": "finance"
+  },
+  {
+    "id": "failed-checks",
+    "kind": "tests",
+    "title": "Check failed",
+    "notify": "finance"
+  },
+  {
+    "id": "file-problems",
+    "kind": "loads",
+    "title": "File problem",
+    "notify": "finance"
+  }
+]

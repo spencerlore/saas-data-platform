@@ -1,0 +1,390 @@
+[
+  {
+    "id": "offered-counts",
+    "question": "How did each team count customers?",
+    "expect": "result",
+    "query": {"measures": ["customers_by_rule"], "dimensions": ["counting_rule"]},
+    "trustedSql": "select counting_rule, sum(customers) as customers from mart.fact_customer_count where month_end = (select max(month_end) from mart.fact_customer_count) group by counting_rule order by customers desc, min(rule_sort), counting_rule"
+  },
+  {
+    "id": "offered-what-counts",
+    "question": "What counts as a customer?",
+    "expect": "definition"
+  },
+  {
+    "id": "story-price-rise",
+    "question": "Why did cancelled revenue go up last quarter?",
+    "expect": "drivers"
+  },
+  {
+    "id": "story-outbound",
+    "question": "Why did we lose more deals last quarter?",
+    "expect": "drivers"
+  },
+  {
+    "id": "story-mobile-release",
+    "question": "Why did support tickets jump last month?",
+    "expect": "drivers"
+  },
+  {
+    "id": "offered-plan-revenue",
+    "question": "Which plan brings in the most revenue?",
+    "expect": "result",
+    "query": {"measures": ["mrr"], "dimensions": ["plan"], "orderBy": [{"field": "mrr", "dir": "desc"}]},
+    "trustedSql": "select p.plan_name, sum(f.mrr) as mrr from mart.fact_mrr_monthly f join core.dim_plan p on p.plan_key = f.plan_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) and f.mrr > 0 group by p.plan_name order by mrr desc, min(p.plan_rank), p.plan_name"
+  },
+  {
+    "id": "offered-biggest-customers",
+    "question": "Who are our biggest customers?",
+    "expect": "result",
+    "query": {"measures": ["arr"], "dimensions": ["customer"], "orderBy": [{"field": "arr", "dir": "desc"}]},
+    "trustedSql": "select c.customer_name, sum(case when f.mrr > 0 then f.mrr end) * 12 as arr from mart.fact_mrr_monthly f join core.dim_customer c on c.customer_key = f.customer_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) group by c.customer_name order by arr desc nulls last, c.customer_name"
+  },
+  {
+    "id": "offered-retention-lineage",
+    "question": "How is retention worked out?",
+    "expect": "lineage"
+  },
+  {
+    "id": "arr-now",
+    "question": "What is our yearly subscription revenue?",
+    "expect": "result",
+    "query": {"measures": ["arr"]},
+    "trustedSql": "select sum(mrr) * 12 as arr from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly)"
+  },
+  {
+    "id": "customers-now",
+    "question": "How many paying customers?",
+    "expect": "result",
+    "query": {"measures": ["paying_customers"]},
+    "trustedSql": "select count(distinct customer_key) as customers from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly) and mrr > 0"
+  },
+  {
+    "id": "customers-plain-words",
+    "question": "How many customers do we have?",
+    "expect": "result",
+    "query": {"measures": ["paying_customers"]},
+    "trustedSql": "select count(*) as customers from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly) and mrr > 0"
+  },
+  {
+    "id": "mrr-by-month",
+    "question": "What is MRR at month end?",
+    "expect": "result",
+    "query": {"measures": ["mrr"], "time": {"grain": "month"}},
+    "trustedSql": "select cast(date_trunc('month', month_end) as date) as month, sum(mrr) as mrr from mart.fact_mrr_monthly group by 1 order by 1"
+  },
+  {
+    "id": "mrr-by-plan",
+    "question": "MRR by plan",
+    "expect": "result",
+    "query": {"measures": ["mrr"], "dimensions": ["plan"]},
+    "trustedSql": "select p.plan_name, sum(f.mrr) as mrr from mart.fact_mrr_monthly f join core.dim_plan p on p.plan_key = f.plan_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) and f.mrr > 0 group by p.plan_name order by mrr desc, min(p.plan_rank), p.plan_name"
+  },
+  {
+    "id": "mrr-one-plan",
+    "question": "MRR for the Crew plan",
+    "expect": "result",
+    "query": {"measures": ["mrr"], "filters": [{"dimension": "plan", "op": "in", "values": ["Crew"]}]},
+    "trustedSql": "select sum(mrr) as mrr from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly) and plan_key = 'crew'"
+  },
+  {
+    "id": "customers-without-a-plan",
+    "question": "Paying customers excluding Starter",
+    "expect": "result",
+    "query": {"measures": ["paying_customers"], "filters": [{"dimension": "plan", "op": "not in", "values": ["Starter"]}]},
+    "trustedSql": "select count(distinct customer_key) as customers from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly) and mrr > 0 and plan_key <> 'starter'"
+  },
+  {
+    "id": "arr-by-region",
+    "question": "ARR by region",
+    "expect": "result",
+    "query": {"measures": ["arr"], "dimensions": ["region"]},
+    "trustedSql": "select c.region, sum(f.mrr) * 12 as arr from mart.fact_mrr_monthly f join core.dim_customer c on c.customer_key = f.customer_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) and f.mrr > 0 group by c.region order by arr desc, c.region"
+  },
+  {
+    "id": "customers-by-motion",
+    "question": "Paying customers by sales motion",
+    "expect": "result",
+    "query": {"measures": ["paying_customers"], "dimensions": ["sales_motion"]},
+    "trustedSql": "select c.sales_motion, count(distinct f.customer_key) as customers from mart.fact_mrr_monthly f join core.dim_customer c on c.customer_key = f.customer_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) and f.mrr > 0 group by c.sales_motion order by customers desc, c.sales_motion"
+  },
+  {
+    "id": "top-customers",
+    "question": "Top 5 customers by MRR",
+    "expect": "result",
+    "query": {"measures": ["mrr"], "dimensions": ["customer"], "orderBy": [{"field": "mrr", "dir": "desc"}], "limit": 5},
+    "trustedSql": "select c.customer_name, f.mrr from mart.fact_mrr_monthly f join core.dim_customer c on c.customer_key = f.customer_key where f.month_end = (select max(month_end) from mart.fact_mrr_monthly) and f.mrr > 0 order by f.mrr desc, c.customer_name limit 5"
+  },
+  {
+    "id": "seats-by-plan",
+    "question": "Seats paid for, by plan?",
+    "expect": "result",
+    "query": {"measures": ["seats"], "dimensions": ["plan"], "time": {"grain": "month"}},
+    "trustedSql": "select p.plan_name, cast(date_trunc('month', f.month_end) as date) as month, sum(f.seats) as seats from mart.fact_mrr_monthly f join core.dim_plan p on p.plan_key = f.plan_key group by p.plan_name, 2 order by month, min(p.plan_rank), p.plan_name"
+  },
+  {
+    "id": "counts-in-a-month",
+    "question": "Customer counts by who counted in September 2026",
+    "expect": "result",
+    "query": {"measures": ["customers_by_rule"], "dimensions": ["counting_rule"], "time": {"from": "2026-09-01", "to": "2026-09-30"}},
+    "trustedSql": "select counting_rule, customers from mart.fact_customer_count where month_end = date '2026-09-30' order by customers desc, rule_sort, counting_rule"
+  },
+  {
+    "id": "bridge",
+    "question": "What moved MRR each month?",
+    "expect": "result",
+    "query": {"measures": ["mrr_change"], "dimensions": ["movement"], "time": {"grain": "month"}},
+    "trustedSql": "select movement_type, cast(date_trunc('month', month_end) as date) as month, sum(case when is_closed_month and mrr_delta <> 0 then mrr_delta end) as mrr_change from mart.fact_mrr_monthly group by movement_type, 2 order by month, min(movement_sort) nulls last, movement_type"
+  },
+  {
+    "id": "bridge-one-month",
+    "question": "Net change in MRR by movement in September 2026",
+    "expect": "result",
+    "query": {"measures": ["mrr_change"], "dimensions": ["movement"], "time": {"from": "2026-09-01", "to": "2026-09-30"}},
+    "trustedSql": "select movement_type, sum(case when mrr_delta <> 0 then mrr_delta end) as mrr_change from mart.fact_mrr_monthly where month_end = date '2026-09-30' group by movement_type order by mrr_change desc nulls last, min(movement_sort), movement_type"
+  },
+  {
+    "id": "churn-by-plan",
+    "question": "MRR lost to cancellations by plan last quarter",
+    "expect": "result",
+    "query": {"measures": ["churned_mrr"], "dimensions": ["plan"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select p.plan_name, -sum(case when f.movement_type = 'Cancelled' then f.mrr_delta end) as lost from mart.fact_mrr_monthly f join core.dim_plan p on p.plan_key = f.plan_key where f.month_end between date '2026-07-01' and date '2026-09-30' group by p.plan_name order by lost desc nulls last, min(p.plan_rank), p.plan_name"
+  },
+  {
+    "id": "why-leave",
+    "question": "Why do customers leave?",
+    "expect": "result",
+    "query": {"measures": ["churned_mrr"], "dimensions": ["churn_reason"]},
+    "trustedSql": "select churn_reason, -sum(case when is_closed_month and movement_type = 'Cancelled' then mrr_delta end) as lost from mart.fact_mrr_monthly group by churn_reason order by lost desc nulls last, churn_reason"
+  },
+  {
+    "id": "churn-by-reason-quarter",
+    "question": "Churned revenue by reason for leaving in Q3 2026",
+    "expect": "result",
+    "query": {"measures": ["churned_mrr"], "dimensions": ["churn_reason"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select churn_reason, -sum(case when movement_type = 'Cancelled' then mrr_delta end) as lost from mart.fact_mrr_monthly where month_end between date '2026-07-01' and date '2026-09-30' group by churn_reason order by lost desc nulls last, churn_reason"
+  },
+  {
+    "id": "logo-churn-by-month",
+    "question": "Customers lost per month by month this year",
+    "expect": "result",
+    "query": {"measures": ["logo_churn_rate"], "time": {"grain": "month", "from": "2026-01-01", "to": "2026-10-28"}},
+    "trustedSql": "select cast(date_trunc('month', month_end) as date) as month, avg(case when not is_closed_month or opening_mrr <= 0 then null when movement_type = 'Cancelled' then 1.0 else 0.0 end) as lost from mart.fact_mrr_monthly where month_end >= date '2026-01-01' group by 1 order by 1"
+  },
+  {
+    "id": "nrr-now",
+    "question": "Net revenue retention",
+    "expect": "result",
+    "query": {"measures": ["nrr"]},
+    "trustedSql": "select sum(case when mrr_12m_ago > 0 then mrr end) / sum(mrr_12m_ago) as nrr from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly)"
+  },
+  {
+    "id": "grr-by-month",
+    "question": "Gross retention by month this year",
+    "expect": "result",
+    "query": {"measures": ["grr"], "time": {"grain": "month", "from": "2026-01-01", "to": "2026-10-28"}},
+    "trustedSql": "select cast(date_trunc('month', month_end) as date) as month, sum(least(mrr, mrr_12m_ago)) / sum(mrr_12m_ago) as grr from mart.fact_mrr_monthly where month_end >= date '2026-01-01' group by 1 order by 1"
+  },
+  {
+    "id": "grr-now",
+    "question": "How much do we keep, upgrades aside?",
+    "expect": "result",
+    "query": {"measures": ["grr"]},
+    "trustedSql": "select sum(least(mrr, mrr_12m_ago)) / sum(mrr_12m_ago) as grr from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly)"
+  },
+  {
+    "id": "nrr-by-year-ago-plan",
+    "question": "Which plans hold on to their revenue?",
+    "expect": "result",
+    "query": {"measures": ["nrr"], "dimensions": ["plan_year_ago"]},
+    "trustedSql": "select plan_year_ago, sum(case when mrr_12m_ago > 0 then mrr end) / nullif(sum(mrr_12m_ago), 0) as nrr from mart.fact_mrr_monthly where month_end = (select max(month_end) from mart.fact_mrr_monthly) group by plan_year_ago order by nrr desc nulls last, plan_year_ago"
+  },
+  {
+    "id": "cohorts",
+    "question": "How do signup quarters hold up?",
+    "expect": "result",
+    "query": {"measures": ["logo_retention"], "dimensions": ["signup_cohort", "quarters_since_start"]},
+    "trustedSql": "select signup_cohort, quarters_since_start, avg(case when not (is_closed_month and is_quarter_end) then null when mrr > 0 then 1.0 else 0.0 end) as still_paying from mart.fact_mrr_monthly group by signup_cohort, quarters_since_start order by still_paying desc nulls last, min(cohort_sort), signup_cohort, quarters_since_start"
+  },
+  {
+    "id": "invoiced-by-plan-quarter",
+    "question": "Invoiced by plan in Q3 2026",
+    "expect": "result",
+    "query": {"measures": ["invoiced"], "dimensions": ["plan"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select p.plan_name, sum(i.amount) as invoiced from core.fact_invoice i join core.dim_plan p on p.plan_key = i.plan_key where i.invoice_date between date '2026-07-01' and date '2026-09-30' group by p.plan_name order by invoiced desc, min(p.plan_rank), p.plan_name"
+  },
+  {
+    "id": "invoiced-by-month",
+    "question": "Invoiced by month this year",
+    "expect": "result",
+    "query": {"measures": ["invoiced"], "time": {"grain": "month", "from": "2026-01-01", "to": "2026-10-28"}},
+    "trustedSql": "select cast(date_trunc('month', invoice_date) as date) as month, sum(amount) as invoiced from core.fact_invoice where invoice_date between date '2026-01-01' and date '2026-10-28' group by 1 order by 1"
+  },
+  {
+    "id": "bookings-by-quarter",
+    "question": "What did we book?",
+    "expect": "result",
+    "query": {"measures": ["bookings"], "time": {"grain": "quarter"}},
+    "trustedSql": "select cast(date_trunc('quarter', event_date) as date) as quarter, sum(case when event_type = 'Won' then amount end) as bookings from core.fact_opportunity_event where event_date <= date '2026-10-28' group by 1 order by 1"
+  },
+  {
+    "id": "bookings-last-quarter",
+    "question": "Bookings last quarter",
+    "expect": "result",
+    "query": {"measures": ["bookings"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select sum(amount) as bookings from core.fact_opportunity_event where event_type = 'Won' and event_date between date '2026-07-01' and date '2026-09-30'"
+  },
+  {
+    "id": "win-rate",
+    "question": "What is our win rate?",
+    "expect": "result",
+    "query": {"measures": ["win_rate"]},
+    "trustedSql": "select count(*) filter (where event_type = 'Won') * 1.0 / count(*) filter (where event_type in ('Won', 'Lost')) as win_rate from core.fact_opportunity_event where event_date <= date '2026-10-28'"
+  },
+  {
+    "id": "story-outbound-follow-up",
+    "question": "Win rate by lead source last quarter",
+    "expect": "result",
+    "query": {"measures": ["win_rate"], "dimensions": ["lead_source"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select lead_source, count(*) filter (where event_type = 'Won') * 1.0 / nullif(count(*) filter (where event_type in ('Won', 'Lost')), 0) as win_rate from core.fact_opportunity_event where event_date between date '2026-07-01' and date '2026-09-30' group by lead_source order by win_rate desc nulls last, lead_source"
+  },
+  {
+    "id": "lost-by-source",
+    "question": "Deals lost by lead source last quarter",
+    "expect": "result",
+    "query": {"measures": ["deals_lost"], "dimensions": ["lead_source"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select lead_source, count(*) filter (where event_type = 'Lost') as lost from core.fact_opportunity_event where event_date between date '2026-07-01' and date '2026-09-30' group by lead_source order by lost desc, lead_source"
+  },
+  {
+    "id": "pipeline-by-source",
+    "question": "Pipeline created by lead source in Q3 2026",
+    "expect": "result",
+    "query": {"measures": ["pipeline_created"], "dimensions": ["lead_source"], "time": {"from": "2026-07-01", "to": "2026-09-30"}},
+    "trustedSql": "select lead_source, sum(case when event_type = 'Created' then amount end) as pipeline from core.fact_opportunity_event where event_date between date '2026-07-01' and date '2026-09-30' group by lead_source order by pipeline desc nulls last, lead_source"
+  },
+  {
+    "id": "wins-by-rep",
+    "question": "Deals won by rep this year",
+    "expect": "result",
+    "query": {"measures": ["deals_won"], "dimensions": ["sales_rep"], "time": {"from": "2026-01-01", "to": "2026-10-28"}},
+    "trustedSql": "select sales_rep, count(*) filter (where event_type = 'Won') as won from core.fact_opportunity_event where event_date between date '2026-01-01' and date '2026-10-28' group by sales_rep order by won desc, sales_rep"
+  },
+  {
+    "id": "top-reps",
+    "question": "Top 3 reps by bookings this year",
+    "expect": "result",
+    "query": {"measures": ["bookings"], "dimensions": ["sales_rep"], "time": {"from": "2026-01-01", "to": "2026-10-28"}, "orderBy": [{"field": "bookings", "dir": "desc"}], "limit": 3},
+    "trustedSql": "select sales_rep, sum(case when event_type = 'Won' then amount end) as bookings from core.fact_opportunity_event where event_date between date '2026-01-01' and date '2026-10-28' group by sales_rep order by bookings desc nulls last, sales_rep limit 3"
+  },
+  {
+    "id": "active-by-week",
+    "question": "How many customers are active each week?",
+    "expect": "result",
+    "query": {"measures": ["active_customers"], "time": {"grain": "week"}},
+    "trustedSql": "select week_start, count(distinct case when account_active then customer_key end) as active from mart.fact_usage_weekly group by week_start order by week_start"
+  },
+  {
+    "id": "features",
+    "question": "Which features do active customers use?",
+    "expect": "result",
+    "query": {"measures": ["feature_adoption"], "dimensions": ["feature"]},
+    "trustedSql": "select feature, avg(case when events > 0 then 1.0 else 0.0 end) as adoption from mart.fact_usage_weekly where account_active group by feature order by adoption desc, feature"
+  },
+  {
+    "id": "features-by-week",
+    "question": "Feature adoption by feature by week in September 2026",
+    "expect": "result",
+    "query": {"measures": ["feature_adoption"], "dimensions": ["feature"], "time": {"grain": "week", "from": "2026-09-01", "to": "2026-09-30"}},
+    "trustedSql": "select feature, week_start, avg(case when not account_active then null when events > 0 then 1.0 else 0.0 end) as adoption from mart.fact_usage_weekly where week_start between date '2026-09-01' and date '2026-09-30' group by feature, week_start order by week_start, feature"
+  },
+  {
+    "id": "activation",
+    "question": "What share of trials get activated?",
+    "expect": "result",
+    "query": {"measures": ["activation_rate"]},
+    "trustedSql": "select avg(case when activated then 1.0 else 0.0 end) as activation from core.fact_trial where activation_known and trial_end_date <= date '2026-10-28'"
+  },
+  {
+    "id": "conversion-by-month",
+    "question": "Trial conversion by month this year",
+    "expect": "result",
+    "query": {"measures": ["trial_conversion"], "time": {"grain": "month", "from": "2026-01-01", "to": "2026-10-28"}},
+    "trustedSql": "select cast(date_trunc('month', trial_end_date) as date) as month, avg(case when not window_closed then null when converted_30d then 1.0 else 0.0 end) as conversion from core.fact_trial where trial_end_date between date '2026-01-01' and date '2026-10-28' group by 1 order by 1"
+  },
+  {
+    "id": "tickets-by-month",
+    "question": "How many support tickets?",
+    "expect": "result",
+    "query": {"measures": ["tickets"], "time": {"grain": "month"}},
+    "trustedSql": "select cast(date_trunc('month', opened_date) as date) as month, count(*) as tickets from core.fact_ticket where opened_date <= date '2026-10-28' group by 1 order by 1"
+  },
+  {
+    "id": "tickets-by-topic",
+    "question": "Support tickets by ticket topic in September 2026",
+    "expect": "result",
+    "query": {"measures": ["tickets"], "dimensions": ["ticket_category"], "time": {"from": "2026-09-01", "to": "2026-09-30"}},
+    "trustedSql": "select ticket_category, count(*) as tickets from core.fact_ticket where opened_date between date '2026-09-01' and date '2026-09-30' group by ticket_category order by tickets desc, ticket_category"
+  },
+  {
+    "id": "tickets-by-region",
+    "question": "Support tickets by region last month",
+    "expect": "result",
+    "query": {"measures": ["tickets"], "dimensions": ["region"], "time": {"from": "2026-09-01", "to": "2026-09-30"}},
+    "trustedSql": "select c.region, count(*) as tickets from core.fact_ticket t join core.dim_customer c on c.customer_key = t.customer_key where t.opened_date between date '2026-09-01' and date '2026-09-30' group by c.region order by tickets desc, c.region"
+  },
+  {
+    "id": "definition-term-only",
+    "question": "What is a test account?",
+    "expect": "definition"
+  },
+  {
+    "id": "definition-activated",
+    "question": "What does activated mean?",
+    "expect": "definition"
+  },
+  {
+    "id": "definition-revenue",
+    "question": "What is revenue?",
+    "expect": "definition"
+  },
+  {
+    "id": "lineage-win-rate",
+    "question": "Where does win rate come from?",
+    "expect": "lineage"
+  },
+  {
+    "id": "clarify-churn",
+    "question": "What is our churn?",
+    "expect": "clarify"
+  },
+  {
+    "id": "clarify-revenue-kept",
+    "question": "Revenue kept",
+    "expect": "clarify"
+  },
+  {
+    "id": "open-costs",
+    "question": "What does a new customer cost, and are we profitable?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-cash",
+    "question": "What cash came in, what is overdue, what is deferred?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-stages",
+    "question": "At which stage do deals die?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-people",
+    "question": "How many people use it each week (WAU)?",
+    "expect": "decline"
+  },
+  {
+    "id": "decline-unknown",
+    "question": "What is the weather in Leeds?",
+    "expect": "decline"
+  }
+]
